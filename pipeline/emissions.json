@@ -1,0 +1,240 @@
+{
+ "note": "Tonnes per year. NASA's satellite SO2 catalogue sees Suralaya, Jawa 7, Jawa 9 & 10 and Cilegon industry as one cluster; it is split here by plant size and pollution controls. Other values: EDGAR v8.1 (2022) grid cells checked against capacity x coal use x sulfur. Review once a year when NASA or EDGAR publish new numbers. sy0: starting plume width in metres (industrial estates are spread over ~10-15 km, power plants are single sites).",
+ "periods": [
+  {
+   "from": "2000-01-01",
+   "to": "2025-02-28",
+   "basis": "NASA cluster SO2 2023 = 179 kt; EDGAR v8.1 2022",
+   "sources": {
+    "Suralaya": {
+     "lat": -5.89,
+     "lon": 106.03,
+     "H": 250,
+     "approx": false,
+     "so2": {
+      "low": 130000,
+      "mid": 159000,
+      "high": 281000
+     },
+     "nox": {
+      "low": 60000,
+      "mid": 95000,
+      "high": 150000
+     },
+     "sy0": 300
+    },
+    "Jawa 7": {
+     "lat": -5.992,
+     "lon": 106.101,
+     "H": 280,
+     "approx": false,
+     "so2": {
+      "low": 5000,
+      "mid": 20000,
+      "high": 40000
+     },
+     "nox": {
+      "low": 12000,
+      "mid": 20000,
+      "high": 30000
+     },
+     "sy0": 300
+    },
+    "Labuan": {
+     "lat": -6.37,
+     "lon": 105.83,
+     "H": 200,
+     "approx": true,
+     "so2": {
+      "low": 8000,
+      "mid": 13000,
+      "high": 21000
+     },
+     "nox": {
+      "low": 5000,
+      "mid": 8000,
+      "high": 11000
+     },
+     "sy0": 300
+    },
+    "Lontar": {
+     "lat": -6.059,
+     "lon": 106.464,
+     "H": 200,
+     "approx": false,
+     "so2": {
+      "low": 17000,
+      "mid": 30000,
+      "high": 46000
+     },
+     "nox": {
+      "low": 15000,
+      "mid": 25000,
+      "high": 33000
+     },
+     "sy0": 300
+    },
+    "Cikarang": {
+     "lat": -6.3,
+     "lon": 107.15,
+     "H": 30,
+     "approx": true,
+     "so2": {
+      "low": 30000,
+      "mid": 55000,
+      "high": 87000
+     },
+     "nox": {
+      "low": 30000,
+      "mid": 45000,
+      "high": 58000
+     },
+     "sy0": 4000
+    },
+    "Karawang": {
+     "lat": -6.32,
+     "lon": 107.33,
+     "H": 30,
+     "approx": true,
+     "so2": {
+      "low": 8000,
+      "mid": 14000,
+      "high": 19000
+     },
+     "nox": {
+      "low": 10000,
+      "mid": 16000,
+      "high": 21000
+     },
+     "sy0": 4000
+    }
+   }
+  },
+  {
+   "from": "2025-03-01",
+   "to": "9999-12-31",
+   "basis": "NASA cluster SO2 2025 = 146 kt (includes Jawa 9 & 10 from March 2025); EDGAR v8.1 2022",
+   "sources": {
+    "Suralaya": {
+     "lat": -5.89,
+     "lon": 106.03,
+     "H": 250,
+     "approx": false,
+     "so2": {
+      "low": 100000,
+      "mid": 120000,
+      "high": 230000
+     },
+     "nox": {
+      "low": 55000,
+      "mid": 85000,
+      "high": 140000
+     },
+     "sy0": 300
+    },
+    "Jawa 9 & 10": {
+     "lat": -5.885,
+     "lon": 106.022,
+     "H": 280,
+     "approx": true,
+     "so2": {
+      "low": 3000,
+      "mid": 6000,
+      "high": 15000
+     },
+     "nox": {
+      "low": 8000,
+      "mid": 14000,
+      "high": 25000
+     },
+     "sy0": 300
+    },
+    "Jawa 7": {
+     "lat": -5.992,
+     "lon": 106.101,
+     "H": 280,
+     "approx": false,
+     "so2": {
+      "low": 5000,
+      "mid": 20000,
+      "high": 40000
+     },
+     "nox": {
+      "low": 12000,
+      "mid": 20000,
+      "high": 30000
+     },
+     "sy0": 300
+    },
+    "Labuan": {
+     "lat": -6.37,
+     "lon": 105.83,
+     "H": 200,
+     "approx": true,
+     "so2": {
+      "low": 8000,
+      "mid": 13000,
+      "high": 21000
+     },
+     "nox": {
+      "low": 5000,
+      "mid": 8000,
+      "high": 11000
+     },
+     "sy0": 300
+    },
+    "Lontar": {
+     "lat": -6.059,
+     "lon": 106.464,
+     "H": 200,
+     "approx": false,
+     "so2": {
+      "low": 17000,
+      "mid": 30000,
+      "high": 46000
+     },
+     "nox": {
+      "low": 15000,
+      "mid": 25000,
+      "high": 33000
+     },
+     "sy0": 300
+    },
+    "Cikarang": {
+     "lat": -6.3,
+     "lon": 107.15,
+     "H": 30,
+     "approx": true,
+     "so2": {
+      "low": 30000,
+      "mid": 55000,
+      "high": 87000
+     },
+     "nox": {
+      "low": 30000,
+      "mid": 45000,
+      "high": 58000
+     },
+     "sy0": 4000
+    },
+    "Karawang": {
+     "lat": -6.32,
+     "lon": 107.33,
+     "H": 30,
+     "approx": true,
+     "so2": {
+      "low": 8000,
+      "mid": 14000,
+      "high": 19000
+     },
+     "nox": {
+      "low": 10000,
+      "mid": 16000,
+      "high": 21000
+     },
+     "sy0": 4000
+    }
+   }
+  }
+ ]
+}

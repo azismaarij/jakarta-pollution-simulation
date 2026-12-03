@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jakarta pollution simulation — 15 August 2023</title>
-<meta name="description" content="Hour-by-hour map of SO₂, NO₂, CO and PM2.5 around Jakarta on 15 August 2023, with wind, source plumes from Suralaya, Lontar, Cikarang and Karawang, and where Jakarta's air came from.">
+<title>Jakarta pollution simulation</title>
+<meta name="description" content="Hour-by-hour map of SO₂, NO₂, CO and PM2.5 around Jakarta, updated daily: wind, plumes from Banten and West Java coal plants and industrial estates, and where Jakarta's air came from.">
 <style>
 :root{--bg:#fcfcfb;--surface:#ffffff;--neutral:#f1efe8;--ink:#0b0b0b;--ink2:#52514e;--muted:#898781;--grid:#e1e0d9;--border:rgba(11,11,11,.12);--accent-bg:#e6f1fb;--accent:#0c447c;--radius:8px;color-scheme:light dark}
 @media (prefers-color-scheme:dark){:root{--bg:#151515;--surface:#1d1d1c;--neutral:#262624;--ink:#f0efec;--ink2:#c3c2b7;--muted:#898781;--grid:#2c2c2a;--border:rgba(255,255,255,.12);--accent-bg:#0c447c;--accent:#e6f1fb}}
@@ -33,14 +33,25 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 .note{font-size:13px;color:var(--muted)}
 svg text{font-family:inherit}
 a{color:inherit}
+select{font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:.5px solid var(--border);border-radius:var(--radius);padding:5px 8px}
+.tag{display:inline-block;font-size:12px;padding:2px 10px;border-radius:var(--radius);background:var(--accent-bg);color:var(--accent);margin-left:6px;vertical-align:middle}
 </style>
 </head>
 <body>
 <main>
-<h1>Where did Jakarta's air come from on 15 August 2023?</h1>
-<p class="lede">An hour-by-hour look at one dry-season day during Jakarta's August 2023 pollution crisis: modelled pollution over West Java, the wind, smoke plumes from six big coal and industrial sources in Banten and West Java, and the path the air took before it reached the city.</p>
+<h1 id="title">Where did Jakarta's air come from?</h1>
+<p class="lede" id="lede">An hour-by-hour look at one day of Jakarta's air: modelled pollution over Banten, Jakarta and West Java, the wind, smoke plumes from the region's big coal plants and industrial estates, and the path the air took before it reached the city.</p>
 
-<div class="row" style="margin:18px 0 10px">
+<div class="row" style="margin:14px 0 4px">
+  <label class="small" for="day">Day</label>
+  <button id="prev" aria-label="Previous day">‹</button>
+  <select id="day"></select>
+  <button id="next" aria-label="Next day">›</button>
+  <span id="daytag"></span>
+</div>
+<p class="note" id="updated" style="margin:0 0 6px"></p>
+
+<div class="row" style="margin:14px 0 10px">
   <div class="row" id="pol"></div>
   <span style="flex:1"></span>
   <button id="play" aria-label="Play the day" style="width:40px">▶</button>
@@ -74,166 +85,203 @@ a{color:inherit}
 </div>
 
 <h2>SO₂ over Jakarta: modelled contribution by source</h2>
-<p class="small">Bars: SO₂ the plume model puts over central Jakarta (average over an ~18 km box) from each of the six sources, for the selected emission scenario. Line: total SO₂ in the CAMS model's Jakarta square, which also includes the city's own traffic, port and industry.</p>
+<p class="small">Bars: SO₂ the plume model puts over central Jakarta (average over an ~18 km box) from each source, for the selected emission scenario. Line: total SO₂ in the CAMS model's Jakarta square, which also includes the city's own traffic, port and industry.</p>
 <div class="legend" id="splitlg"></div>
 <div id="split" style="width:100%"></div>
 
 <h2>How the plume model works</h2>
-<p>Each source releases a puff of gas every 10 minutes. Puffs are carried by the hourly ERA5 wind (100 m height for tall power-plant chimneys, 10 m for low factory stacks), widen with Pasquill–Gifford spreading rates (fast in the sunny afternoon, slow at night), and lose SO₂ at about 3% per hour by day and 1% at night as it turns into sulfate particles. A puff only touches the ground when it sits inside the mixed layer of air near the surface, so a tall chimney's plume stays aloft at night and is brought down in the morning when the sun deepens that layer. Puff size on the map is the real modelled width (σy); darker means a higher ground-level concentration.</p>
+<p>Each source releases a puff of gas every 10 minutes. Puffs are carried by the hourly ERA5 wind (100 m height for tall power-plant chimneys, the average of 10 m and 100 m for low factory stacks), widen with Pasquill–Gifford spreading rates (fast in the sunny afternoon, slow at night), and lose SO₂ at about 3% per hour by day and 1% at night as it turns into sulfate particles. A puff only touches the ground when it sits inside the mixed layer of air near the surface, so a tall chimney's plume stays aloft at night and is brought down in the morning when the sun deepens that layer. Industrial estates start as ~4 km-wide puffs because their boilers are spread over 10–15 km. Puff size on the map is the modelled width (σy); darker means a higher ground-level concentration.</p>
 
 <h2>Emission estimates used</h2>
 <div class="card"><table id="emtab"></table></div>
-<p class="note" style="margin-top:8px">No emission inventory covers 2023 for these sites. Suralaya's SO₂ is NASA's satellite estimate for 2023 for the whole cluster of Suralaya, Jawa 7 and Cilegon's industry, which the satellite cannot separate; it is split here by plant size and pollution controls. Labuan's position is approximate. The new Jawa 9 & 10 units next to Suralaya (2 × 1,000 MW) only started in 2025, so they are not in this 2023 day. The others come from EDGAR v8.1 (year 2022) grid cells around each site, checked against plant size. Cikarang and Karawang are hundreds of factory boilers, drawn here as one point each. EDGAR also places about 450,000 t/yr of power-sector SO₂ near Labuan (Pandeglang) that NASA's satellites do not see; that cell was left out as a likely allocation error.</p>
+<p class="note" style="margin-top:8px" id="embasis"></p>
+<p class="note">No emission inventory is published for these sites year by year. NASA's satellite SO₂ catalogue sees Suralaya, Jawa 7, the new Jawa 9 &amp; 10 units (from March 2025) and Cilegon's industry as one cluster; it is split here by plant size and pollution controls. The other values come from EDGAR v8.1 (year 2022) grid cells around each site, checked against plant size. Labuan's position is approximate, and Cikarang and Karawang are hundreds of factory boilers drawn as one point each. EDGAR also places about 450,000 t/yr of power-sector SO₂ near Labuan (Pandeglang) that NASA's satellites do not see; that cell was left out as a likely allocation error.</p>
 
 <h2>Limits</h2>
-<p class="note">The pollution squares come from the global CAMS model on a ~44 km grid, not from measurements; only two ground stations reported for this day (PM2.5 only). The plume model is a simple Gaussian puff model: it ignores terrain, sea-breeze fronts and chemistry beyond SO₂/NOₓ loss, and its night-time results depend strongly on the assumed mixed-layer depth (floored at 100 m). Treat the plumes as direction, timing and rough size, not exact concentrations.</p>
+<p class="note">The pollution squares come from the global CAMS model on a ~44 km grid, not from measurements; ground stations are the PM2.5 monitors that reported to OpenAQ that day. The plume model is a simple Gaussian puff model: it ignores terrain, sea-breeze fronts and chemistry beyond SO₂/NOₓ loss, and its night-time results depend strongly on the assumed mixed-layer depth (floored at 250 m). On some calm nights it gives more SO₂ over Jakarta than CAMS does. Treat the plumes as direction, timing and rough size, not exact concentrations.</p>
 
-<h2>Data</h2>
-<p class="note">Pollution: CAMS global via Open-Meteo. Wind and mixed-layer depth: ERA5 via Open-Meteo. Ground stations: US Embassy (AirNow) and AirGradient via OpenAQ. Emissions: NASA global SO₂ source catalogue (Fioletov et al. 2023) and EDGAR v8.1 (European Commission JRC). Map outline: datamaps / Natural Earth.</p>
+<h2>Data and updates</h2>
+<p class="note">A new day is added every morning for the date six days earlier (the ERA5 weather record appears about five days late). The last 12 months are kept, plus 14–16 August 2023 as an example case from Jakarta's August 2023 pollution crisis. Pollution: CAMS global via Open-Meteo. Wind and mixed-layer depth: ERA5 via Open-Meteo. Ground stations: OpenAQ (US Embassy/AirNow, AirGradient and others). Emissions: NASA global SO₂ source catalogue (Fioletov et al. 2023) and EDGAR v8.1 (European Commission JRC). Map outline: datamaps / Natural Earth. <a href="https://github.com/azismaarij/jakarta-pollution-simulation">Code and data on GitHub</a>.</p>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7.8.5/dist/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script>
 (async function(){
-const [D,STF,TR,MODEL]=await Promise.all(['data/cams_grid.json','data/stations.json','data/back_trajectories.json','data/plume_model.json'].map(u=>fetch(u).then(r=>r.json())));
-const ST=STF.stations, PUFFS=MODEL.p, JKM=MODEL.jk, EM=MODEL.emissions.sources;
 const dk=matchMedia('(prefers-color-scheme: dark)').matches;
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const ink=css('--ink'),ink2=css('--ink2'),muted=css('--muted'),surf=css('--surface'),grid=css('--grid'),neutral=css('--neutral');
 const P={no2:{n:'NO₂',u:'µg/m³',max:120,c:dk?'#3987e5':'#2a78d6',dash:''},so2:{n:'SO₂',u:'µg/m³',max:85,c:dk?'#d95926':'#eb6834',dash:'6 4'},co:{n:'CO',u:'µg/m³',max:4200,c:dk?'#199e70':'#1baf7a',dash:'2 3'},pm:{n:'PM2.5',u:'µg/m³',max:145,c:dk?'#c98500':'#eda100',dash:'10 3 2 3'}};
-const SRC={'Suralaya':{n:'Suralaya',c:dk?'#9085e9':'#6250d6'},'Jawa 7':{n:'Jawa 7',c:dk?'#3987e5':'#2a78d6'},'Labuan':{n:'Labuan',c:dk?'#c98500':'#eda100'},'Lontar':{n:'Lontar',c:dk?'#d55181':'#e87ba4'},'Cikarang':{n:'Cikarang',c:dk?'#0ca30c':'#008300'},'Karawang':{n:'Karawang',c:dk?'#e66767':'#e34948'}};
+const SRC_COL={'Suralaya':dk?'#9085e9':'#6250d6','Jawa 9 & 10':dk?'#b9b1f2':'#3c3489','Jawa 7':dk?'#3987e5':'#2a78d6','Labuan':dk?'#c98500':'#eda100','Lontar':dk?'#d55181':'#e87ba4','Cikarang':dk?'#0ca30c':'#008300','Karawang':dk?'#e66767':'#e34948'};
+const LABEL={'Suralaya':[9,-6,'start'],'Jawa 9 & 10':[-9,-6,'end'],'Jawa 7':[9,12,'start'],'Labuan':[9,4,'start'],'Lontar':[9,-6,'start'],'Cikarang':[0,20,'middle'],'Karawang':[9,4,'start']};
 const SCEN={low:'Low',mid:'Central',high:'High'};
-let cur='so2',h=7,timer=null,scen='mid';const J=10,HALF=0.2,JK=[-6.18,106.83];
+const J=10,HALF=0.2,JK=[-6.18,106.83];
 const comp=d=>['N','NE','E','SE','S','SW','W','NW'][Math.round(d/45)%8];
 const pad=n=>String(n).padStart(2,'0');
-const scale=(k,pol)=>{const e=EM[SRC[k].n][pol];return e[scen]/e.mid;};
+const km=(a,b)=>Math.hypot((a[0]-b[0])*111,(a[1]-b[1])*111*Math.cos(a[0]*Math.PI/180));
+const fmtDay=d=>new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+let cur='so2',h=7,timer=null,scen='mid',draw=()=>{},drawSplit=()=>{};
 
-/* ---------- timeline chart ---------- */
-const TW=680,TH=200,ml=38,mr=12,lineH=120,windTop=146,windH=36;
-const tsv=d3.select('#tl').append('svg').attr('viewBox',`0 0 ${TW} ${TH}`).attr('width','100%').style('display','block');
-const x=d3.scaleLinear([0,23],[ml,TW-mr]),y=d3.scaleLinear([0,100],[lineH+8,8]),yw=d3.scaleLinear([0,22],[windTop+windH,windTop]);
-[0,50,100].forEach(v=>{tsv.append('line').attr('x1',ml).attr('x2',TW-mr).attr('y1',y(v)).attr('y2',y(v)).attr('stroke',grid);tsv.append('text').attr('x',ml-6).attr('y',y(v)+4).attr('text-anchor','end').attr('font-size',11).attr('fill',muted).text(v+'%');});
-tsv.append('text').attr('x',ml-6).attr('y',windTop+windH/2+4).attr('text-anchor','end').attr('font-size',11).attr('fill',muted).text('wind');
-tsv.append('line').attr('x1',ml).attr('x2',TW-mr).attr('y1',windTop+windH).attr('y2',windTop+windH).attr('stroke',grid);
-[0,3,6,9,12,15,18,21].forEach(t=>tsv.append('text').attr('x',x(t)).attr('y',TH-2).attr('text-anchor',t===0?'start':'middle').attr('font-size',11).attr('fill',muted).text(pad(t)+':00'));
-const bw=(x(1)-x(0))*.6;
-const bars=tsv.append('g').selectAll('rect').data(D.ws[J]).join('rect').attr('x',(d,i)=>x(i)-bw/2).attr('y',d=>yw(d)).attr('width',bw).attr('height',d=>yw(0)-yw(d)).attr('rx',2);
-tsv.append('g').selectAll('g').data(D.wd[J]).join('g').attr('transform',(d,i)=>`translate(${x(i)},${windTop-6})`).each(function(d,i){if(i%2)return;const a=(d+180)*Math.PI/180,L=5,ux=Math.sin(a),uy=-Math.cos(a);const g=d3.select(this);g.append('line').attr('x1',-ux*L).attr('y1',-uy*L).attr('x2',ux*L).attr('y2',uy*L).attr('stroke',muted).attr('stroke-width',1.3);g.append('circle').attr('cx',ux*L).attr('cy',uy*L).attr('r',1.8).attr('fill',muted);});
-const ln=d3.line().x((d,i)=>x(i)).y(d=>y(d)).curve(d3.curveMonotoneX);
-const lines={};Object.entries(P).forEach(([k,p])=>{const a=D[k][J],m=Math.max(...a);lines[k]=tsv.append('path').datum(a.map(v=>v/m*100)).attr('d',ln).attr('fill','none').attr('stroke',p.c).attr('stroke-dasharray',p.dash).attr('stroke-linecap','round');});
-const cursor=tsv.append('line').attr('y1',4).attr('y2',windTop+windH).attr('stroke',ink).attr('opacity',.5);
-const dot=tsv.append('circle').attr('r',4.5).attr('stroke',surf).attr('stroke-width',2);
-const lab=tsv.append('text').attr('font-size',12).attr('font-weight',500).attr('fill',ink).attr('paint-order','stroke').attr('stroke',surf).attr('stroke-width',3);
-document.getElementById('lg').innerHTML='Jakarta square (CAMS), % of each pollutant\'s daily peak: '+Object.values(P).map(p=>`<span><svg width="16" height="4"><line x1="0" x2="16" y1="2" y2="2" stroke="${p.c}" stroke-width="2" stroke-dasharray="${p.dash}"/></svg>${p.n}</span>`).join('')+'<span>· bars: wind km/h</span>';
-const hr=document.getElementById('hr');
-const scrub=e=>{const r=tsv.node().getBoundingClientRect();h=Math.max(0,Math.min(23,Math.round(x.invert((e.clientX-r.left)/r.width*TW))));hr.value=h;draw();};
-let drag=false;const tl=document.getElementById('tl');tl.addEventListener('pointerdown',e=>{drag=true;tl.setPointerCapture(e.pointerId);scrub(e);});tl.addEventListener('pointermove',e=>{if(drag)scrub(e);});tl.addEventListener('pointerup',()=>drag=false);
-
-/* ---------- map ---------- */
-const W=680,H=430;
-const svg=d3.select('#map').append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('width','100%').style('display','block').style('border-radius','8px').style('border','.5px solid var(--border)');
-const bbox={type:'Feature',geometry:{type:'Polygon',coordinates:[[[105.35,-5.35],[108.25,-5.35],[108.25,-7.45],[105.35,-7.45],[105.35,-5.35]]]}};
-const proj=d3.geoMercator().fitExtent([[0,0],[W,H]],bbox),path=d3.geoPath(proj);
-const pxPerKm=(proj([106.9,-6.2])[0]-proj([106.8,-6.2])[0])/(0.1*111*Math.cos(6.2*Math.PI/180));
-svg.append('clipPath').attr('id','clp').append('rect').attr('width',W).attr('height',H);
-const g=svg.append('g').attr('clip-path','url(#clp)');
-const gLand=g.append('g'),gCell=g.append('g'),gCoast=g.append('g'),gWind=g.append('g'),gPl=g.append('g'),gTr=g.append('g'),gMark=g.append('g');
-const cells=gCell.selectAll('rect').data(D.pts).join('rect').each(function(p){const a=proj([p[1]-HALF,p[0]+HALF]),b=proj([p[1]+HALF,p[0]-HALF]);d3.select(this).attr('x',a[0]).attr('y',a[1]).attr('width',b[0]-a[0]).attr('height',b[1]-a[1]);});
-const winds=gWind.selectAll('g').data(D.pts).join('g').attr('transform',p=>{const q=proj([p[1],p[0]]);return`translate(${q[0]},${q[1]})`});
-winds.append('line').attr('stroke',ink).attr('stroke-width',1.2).attr('stroke-linecap','round').attr('opacity',.35);
-winds.append('path').attr('fill',ink).attr('opacity',.35);
-const trLine=gTr.append('path').attr('fill','none').attr('stroke',ink).attr('stroke-width',2).attr('stroke-dasharray','6 4').attr('opacity',.85);
-const trDots=gTr.append('g'),trLabs=gTr.append('g');
-const MK=[{n:'Jakarta',lat:-6.18,lon:106.83,t:'city',dx:0,dy:-12,a:'middle'},{n:'Suralaya',lat:-5.89,lon:106.03,t:'src',dx:9,dy:-6,a:'start'},{n:'Jawa 7',lat:-5.992,lon:106.101,t:'src',dx:9,dy:12,a:'start'},{n:'Labuan',lat:-6.37,lon:105.83,t:'src',dx:9,dy:4,a:'start'},{n:'Lontar',lat:-6.059,lon:106.464,t:'src',dx:9,dy:-6,a:'start'},{n:'Cikarang',lat:-6.3,lon:107.15,t:'src',dx:0,dy:20,a:'middle'},{n:'Karawang',lat:-6.32,lon:107.33,t:'src',dx:9,dy:4,a:'start'},{n:'Bogor',lat:-6.6,lon:106.8,t:'town',dx:8,dy:4,a:'start'},{n:'Bandung',lat:-6.92,lon:107.61,t:'town',dx:8,dy:4,a:'start'}];
-MK.forEach(m=>{const q=proj([m.lon,m.lat]);const gg=gMark.append('g').attr('transform',`translate(${q[0]},${q[1]})`);
- if(m.t==='src')gg.append('rect').attr('x',-5).attr('y',-5).attr('width',10).attr('height',10).attr('transform','rotate(45)').attr('fill',ink).attr('stroke',surf).attr('stroke-width',1.5);
- else gg.append('circle').attr('r',m.t==='city'?5:3.5).attr('fill',surf).attr('stroke',ink).attr('stroke-width',2);
- gg.append('text').attr('x',m.dx).attr('y',m.dy).attr('text-anchor',m.a).attr('font-size',m.t==='city'?13:11).attr('font-weight',m.t==='town'?400:500).attr('fill',ink).attr('paint-order','stroke').attr('stroke',surf).attr('stroke-width',3).text(m.n);});
-const sts=gMark.selectAll('g.st').data(ST).join('g').attr('class','st').attr('transform',s=>{const q=proj([s.lon,s.lat]);return`translate(${q[0]},${q[1]})`});
-sts.append('circle').attr('class','ring').attr('r',7).attr('stroke',ink).attr('stroke-width',1.5);
-sts.append('text').attr('class','sv').attr('x',-11).attr('y',(s,i)=>i===0?14:4).attr('text-anchor','end').attr('font-size',11).attr('fill',ink).attr('paint-order','stroke').attr('stroke',surf).attr('stroke-width',3);
-gMark.append('text').attr('x',W-10).attr('y',H-10).attr('text-anchor','end').attr('font-size',11).attr('fill',ink2).text('squares: CAMS · plumes and path: ERA5 wind');
-d3.json('https://cdn.jsdelivr.net/npm/datamaps@0.5.10/src/js/data/idn.topo.json').then(t=>{const f=topojson.feature(t,t.objects.idn);
- gLand.selectAll('path').data(f.features).join('path').attr('d',path).attr('fill',neutral);
- gCoast.append('path').datum(topojson.mesh(t,t.objects.idn,(a,b)=>a===b)).attr('d',path).attr('fill','none').attr('stroke',ink2).attr('stroke-width',1).attr('opacity',.7);}).catch(()=>{});
-
-/* ---------- controls ---------- */
+/* ---------- day index and controls (built once) ---------- */
+const IDX=await fetch('data/index.json',{cache:'no-cache'}).then(r=>r.json());
+const allDays=[...IDX.days,...IDX.examples.slice().reverse()];
+const sel=document.getElementById('day');
+const addGroup=(label,days)=>{if(!days.length)return;const g=document.createElement('optgroup');g.label=label;days.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=fmtDay(d);g.appendChild(o);});sel.appendChild(g);};
+addGroup('Last 12 months',IDX.days);
+addGroup('Example: August 2023 crisis',IDX.examples);
+if(IDX.days.length)document.getElementById('updated').textContent=`Updated daily · newest day ${fmtDay(IDX.days[0])} (data arrive about 6 days late) · ${IDX.days.length} days kept`;
+const want=new URLSearchParams(location.search).get('date');
+let day=allDays.includes(want)?want:(IDX.latest||allDays[0]);
 const pol=document.getElementById('pol');
 Object.entries(P).forEach(([k,v])=>{const b=document.createElement('button');b.textContent=v.n;b.className=k===cur?'on':'';b.onclick=()=>{cur=k;[...pol.children].forEach(z=>z.classList.toggle('on',z===b));draw();};pol.appendChild(b);});
 const sc=document.getElementById('scen');
 Object.entries(SCEN).forEach(([k,v])=>{const b=document.createElement('button');b.textContent=v;b.className=k===scen?'on':'';b.onclick=()=>{scen=k;[...sc.children].forEach(z=>z.classList.toggle('on',z===b));draw();drawSplit();};sc.appendChild(b);});
-document.getElementById('srcleg').innerHTML=Object.values(SRC).map(s=>`<span><span class="sw" style="background:${s.c};border-radius:50%"></span>${s.n}</span>`).join('');
-const cbP=document.getElementById('cbP'),cbB=document.getElementById('cbB');cbP.onchange=draw;cbB.onchange=draw;
-const km=(a,b)=>Math.hypot((a[0]-b[0])*111,(a[1]-b[1])*111*Math.cos(a[0]*Math.PI/180));
-
-/* ---------- emission table ---------- */
-const f0=v=>Math.round(v/1000).toLocaleString()+'k';
-document.getElementById('emtab').innerHTML='<tr><th>Source</th><th>Type</th><th class="n">SO₂ t/yr (low – central – high)</th><th class="n">NOₓ t/yr</th></tr>'+Object.entries(EM).map(([n,e])=>`<tr><td><span class="sw" style="background:${Object.values(SRC).find(s=>s.n===n).c};border-radius:50%"></span> ${n}</td><td>${e.H>100?'coal power + industry, tall stacks':'industrial estate, low stacks'}</td><td class="n">${f0(e.so2.low)} – <b style="font-weight:500">${f0(e.so2.mid)}</b> – ${f0(e.so2.high)}</td><td class="n">${f0(e.nox.low)} – ${f0(e.nox.mid)} – ${f0(e.nox.high)}</td></tr>`).join('');
-
-/* ---------- source split chart ---------- */
-const SW=680,SH=220,sl=38,sr=12,st=10,sb=22;
-const ssv=d3.select('#split').append('svg').attr('viewBox',`0 0 ${SW} ${SH}`).attr('width','100%').style('display','block');
-const sx=d3.scaleBand(d3.range(24),[sl,SW-sr]).padding(.25);
-const camsSO2=D.so2[J];
-document.getElementById('splitlg').innerHTML=Object.values(SRC).map(s=>`<span><span class="sw" style="background:${s.c}"></span>${s.n}</span>`).join('')+`<span><svg width="16" height="4"><line x1="0" x2="16" y1="2" y2="2" stroke="${ink}" stroke-width="2"/></svg>CAMS total, Jakarta square</span>`;
-const sgAxis=ssv.append('g'),sgBars=ssv.append('g'),sgLine=ssv.append('path').attr('fill','none').attr('stroke',ink).attr('stroke-width',2),sgCur=ssv.append('rect').attr('fill',ink).attr('opacity',.06);
-d3.range(0,24,3).forEach(t=>ssv.append('text').attr('x',sx(t)+sx.bandwidth()/2).attr('y',SH-4).attr('text-anchor','middle').attr('font-size',11).attr('fill',muted).text(pad(t)+':00'));
-function drawSplit(){
- const keys=Object.keys(SRC);
- const rows=d3.range(24).map(i=>{const r={i};keys.forEach(k=>r[k]=(JKM[SRC[k].n].so2[i]||0)*scale(k,'so2'));return r;});
- const ymax=Math.max(d3.max(rows,r=>keys.reduce((s,k)=>s+r[k],0)),d3.max(camsSO2))*1.1;
- const sy=d3.scaleLinear([0,ymax],[SH-sb,st]).nice();
- sgAxis.selectAll('*').remove();
- sy.ticks(4).forEach(v=>{sgAxis.append('line').attr('x1',sl).attr('x2',SW-sr).attr('y1',sy(v)).attr('y2',sy(v)).attr('stroke',grid);sgAxis.append('text').attr('x',sl-6).attr('y',sy(v)+4).attr('text-anchor','end').attr('font-size',11).attr('fill',muted).text(v);});
- sgAxis.append('text').attr('x',sl).attr('y',st-1).attr('font-size',11).attr('fill',muted).text('µg/m³');
- const stack=d3.stack().keys(keys)(rows);
- sgBars.selectAll('g').data(stack).join('g').attr('fill',d=>SRC[d.key].c).selectAll('rect').data(d=>d).join('rect').attr('x',d=>sx(d.data.i)).attr('width',sx.bandwidth()).attr('y',d=>sy(d[1])).attr('height',d=>Math.max(0,sy(d[0])-sy(d[1])-(d[1]-d[0]>0?1:0)));
- sgLine.attr('d',d3.line().x((v,i)=>sx(i)+sx.bandwidth()/2).y(v=>sy(v)).curve(d3.curveMonotoneX)(camsSO2));
- sgCur.attr('x',sx(h)-2).attr('width',sx.bandwidth()+4).attr('y',st).attr('height',SH-sb-st);
-}
-
-/* ---------- draw ---------- */
-const peakMax={so2:400};
-function draw(){
- const p=P[cur],arr=D[cur];
- cells.attr('fill',p.c).attr('fill-opacity',(d,i)=>Math.min(1,(arr[i][h]||0)/p.max)*.8).attr('stroke',p.c).attr('stroke-opacity',.15);
- winds.each(function(d,i){const s=D.ws[i][h],a=(D.wd[i][h]+180)*Math.PI/180,L=Math.min(30,4+s*1.1),ux=Math.sin(a),uy=-Math.cos(a),X=ux*L/2,Y=uy*L/2;const gg=d3.select(this);
-  gg.select('line').attr('x1',-X).attr('y1',-Y).attr('x2',X).attr('y2',Y);gg.select('path').attr('d',`M${X+ux*4},${Y+uy*4}L${X-uy*3},${Y+ux*3}L${X+uy*3},${Y-ux*3}Z`);});
- gPl.style('display',cbP.checked?null:'none');gTr.style('display',cbB.checked?null:'none');
- const pf=(PUFFS[h]||[]).slice().sort((a,b)=>b[1]-a[1]);
- gPl.selectAll('circle').data(pf).join('circle')
-  .attr('cx',q=>proj([q[3],q[2]])[0]).attr('cy',q=>proj([q[3],q[2]])[1])
-  .attr('r',q=>Math.max(2.5,q[4]*pxPerKm))
-  .attr('fill',q=>q[6]?SRC[q[0]].c:'none')
-  .attr('fill-opacity',q=>q[6]?Math.min(.55,.06+.5*Math.sqrt(q[5]*scale(q[0],'so2')/peakMax.so2)):0)
-  .attr('stroke',q=>SRC[q[0]].c).attr('stroke-opacity',q=>q[6]?.25:.6).attr('stroke-width',1).attr('stroke-dasharray',q=>q[6]?null:'2 2');
- const over=[];Object.keys(SRC).forEach(k=>{const v=(JKM[SRC[k].n].so2[h]||0)*scale(k,'so2');if(v>=2)over.push({k,v});});
- over.sort((a,b)=>b.v-a.v);
- document.getElementById('plread').innerHTML=over.length?`At ${pad(h)}:00 the model puts `+over.map(o=>`<b style="font-weight:500;color:${SRC[o.k].c}">${SRC[o.k].n}</b> ≈ ${Math.round(o.v)} µg/m³`).join(', ')+' of SO₂ over Jakarta':`At ${pad(h)}:00 none of the six plumes reaches Jakarta's air (under 2 µg/m³)`;
- const pts=TR[h].map(q=>proj([q[1],q[0]]));
- trLine.attr('d',d3.line().curve(d3.curveCatmullRom)(pts));
- trDots.selectAll('circle').data(pts.slice(1)).join('circle').attr('cx',q=>q[0]).attr('cy',q=>q[1]).attr('r',(q,i)=>(i+1)%6===0?3.5:1.8).attr('fill',ink);
- let lastL=null;const labs=[];pts.forEach((q,i)=>{if(i>0&&i%6===0&&q[0]>0&&q[0]<W){if(!lastL||Math.hypot(q[0]-lastL[0],q[1]-lastL[1])>34){labs.push({q,i});lastL=q;}}});
- trLabs.selectAll('text').data(labs).join('text').attr('x',o=>o.q[0]+7).attr('y',o=>o.q[1]-6).attr('font-size',11).attr('font-weight',500).attr('fill',ink).attr('paint-order','stroke').attr('stroke',surf).attr('stroke-width',3).text(o=>`−${o.i} h`);
- sts.select('.ring').attr('fill',s=>s.pm25[h]==null?surf:P.pm.c).attr('fill-opacity',s=>s.pm25[h]==null?1:.2+Math.min(1,s.pm25[h]/145)*.8).attr('stroke-dasharray',s=>s.pm25[h]==null?'3 2':null);
- sts.select('.sv').text(s=>s.pm25[h]==null?`${s.short}: no data`:`${s.short}: PM2.5 ${s.pm25[h]}`);
- Object.entries(lines).forEach(([k,l])=>l.attr('stroke-width',k===cur?2.5:1.5).attr('opacity',k===cur?1:.35));
- const a=D[cur][J],m=Math.max(...a),cy=y(a[h]/m*100);
- cursor.attr('x1',x(h)).attr('x2',x(h));dot.attr('cx',x(h)).attr('cy',cy).attr('fill',p.c);
- lab.attr('x',h>17?x(h)-8:x(h)+8).attr('text-anchor',h>17?'end':'start').attr('y',Math.max(18,cy-8)).text(`${p.n} ${Math.round(a[h]).toLocaleString()}`);
- bars.attr('fill',(d,i)=>i===h?ink:muted).attr('opacity',(d,i)=>i===h?1:.45);
- document.getElementById('hrout').textContent=pad(h)+':00 WIB';
- document.getElementById('ramp').style.background=`linear-gradient(90deg,${p.c}10,${p.c})`;
- document.getElementById('rmax').textContent=p.max.toLocaleString()+' '+p.u;
- document.getElementById('read').textContent=`Jakarta square (CAMS): ${p.n} ${Math.round(arr[J][h]).toLocaleString()} ${p.u} · wind ${D.ws[J][h]} km/h from ${comp(D.wd[J][h])}`;
- document.getElementById('sread').textContent='Measured PM2.5 vs CAMS: '+ST.map(s=>`${s.short} ${s.pm25[h]==null?'no data':s.pm25[h]} vs ${D.pm[s.cell][h]}`).join(' · ');
- sgCur.attr('x',sx(h)-2);
-}
-hr.oninput=()=>{h=+hr.value;draw();};
+const cbP=document.getElementById('cbP'),cbB=document.getElementById('cbB');cbP.onchange=()=>draw();cbB.onchange=()=>draw();
+const hr=document.getElementById('hr');hr.oninput=()=>{h=+hr.value;draw();};
 const pl=document.getElementById('play');pl.onclick=()=>{if(timer){clearInterval(timer);timer=null;pl.textContent='▶';pl.setAttribute('aria-label','Play the day');return;}
  pl.textContent='❚❚';pl.setAttribute('aria-label','Pause');timer=setInterval(()=>{h=(h+1)%24;hr.value=h;draw();},900);};
-drawSplit();draw();
+const sorted=allDays.slice().sort();
+const step=k=>{const i=sorted.indexOf(day)+k;if(i>=0&&i<sorted.length)load(sorted[i]);};
+document.getElementById('prev').onclick=()=>step(-1);document.getElementById('next').onclick=()=>step(1);
+sel.onchange=()=>load(sel.value);
+const topo=d3.json('https://cdn.jsdelivr.net/npm/datamaps@0.5.10/src/js/data/idn.topo.json').catch(()=>null);
+
+async function load(d){
+ day=d;sel.value=d;
+ const u=new URL(location);u.searchParams.set('date',d);history.replaceState(null,'',u);
+ const base=`data/days/${d}/`;
+ const [D,STF,TR,MODEL]=await Promise.all(['cams.json','stations.json','back.json','plumes.json'].map(f=>fetch(base+f).then(r=>r.json())));
+ const ex=IDX.examples.includes(d);
+ document.getElementById('title').textContent=`Where did Jakarta's air come from on ${fmtDay(d)}?`;
+ document.title=`Jakarta pollution simulation — ${fmtDay(d)}`;
+ document.getElementById('daytag').innerHTML=ex?'<span class="tag">Example case · August 2023 crisis</span>':'';
+ build(D,STF.stations,TR,MODEL);
+}
+
+function build(D,ST,TR,MODEL){
+ const PUFFS=MODEL.p,JKM=MODEL.jk,EM=MODEL.emissions.sources;
+ const NAMES=Object.keys(EM);
+ const col=n=>SRC_COL[n]||ink2;
+ const scale=(k,p)=>{const e=EM[k][p];return e[scen]/e.mid;};
+ ['tl','map','split'].forEach(id=>document.getElementById(id).innerHTML='');
+
+ /* timeline */
+ const TW=680,TH=200,ml=38,mr=12,lineH=120,windTop=146,windH=36;
+ const tsv=d3.select('#tl').append('svg').attr('viewBox',`0 0 ${TW} ${TH}`).attr('width','100%').style('display','block');
+ const x=d3.scaleLinear([0,23],[ml,TW-mr]),y=d3.scaleLinear([0,100],[lineH+8,8]),yw=d3.scaleLinear([0,Math.max(22,d3.max(D.ws[J])||0)],[windTop+windH,windTop]);
+ [0,50,100].forEach(v=>{tsv.append('line').attr('x1',ml).attr('x2',TW-mr).attr('y1',y(v)).attr('y2',y(v)).attr('stroke',grid);tsv.append('text').attr('x',ml-6).attr('y',y(v)+4).attr('text-anchor','end').attr('font-size',11).attr('fill',muted).text(v+'%');});
+ tsv.append('text').attr('x',ml-6).attr('y',windTop+windH/2+4).attr('text-anchor','end').attr('font-size',11).attr('fill',muted).text('wind');
+ tsv.append('line').attr('x1',ml).attr('x2',TW-mr).attr('y1',windTop+windH).attr('y2',windTop+windH).attr('stroke',grid);
+ [0,3,6,9,12,15,18,21].forEach(t=>tsv.append('text').attr('x',x(t)).attr('y',TH-2).attr('text-anchor',t===0?'start':'middle').attr('font-size',11).attr('fill',muted).text(pad(t)+':00'));
+ const bw=(x(1)-x(0))*.6;
+ const bars=tsv.append('g').selectAll('rect').data(D.ws[J]).join('rect').attr('x',(d,i)=>x(i)-bw/2).attr('y',d=>yw(d||0)).attr('width',bw).attr('height',d=>yw(0)-yw(d||0)).attr('rx',2);
+ tsv.append('g').selectAll('g').data(D.wd[J]).join('g').attr('transform',(d,i)=>`translate(${x(i)},${windTop-6})`).each(function(d,i){if(i%2||d==null)return;const a=(d+180)*Math.PI/180,L=5,ux=Math.sin(a),uy=-Math.cos(a);const g=d3.select(this);g.append('line').attr('x1',-ux*L).attr('y1',-uy*L).attr('x2',ux*L).attr('y2',uy*L).attr('stroke',muted).attr('stroke-width',1.3);g.append('circle').attr('cx',ux*L).attr('cy',uy*L).attr('r',1.8).attr('fill',muted);});
+ const ln=d3.line().defined(v=>v!=null).x((d,i)=>x(i)).y(d=>y(d)).curve(d3.curveMonotoneX);
+ const lines={};Object.entries(P).forEach(([k,p])=>{const a=D[k][J],m=Math.max(1,...a.filter(v=>v!=null));lines[k]=tsv.append('path').datum(a.map(v=>v==null?null:v/m*100)).attr('d',ln).attr('fill','none').attr('stroke',p.c).attr('stroke-dasharray',p.dash).attr('stroke-linecap','round');});
+ const cursor=tsv.append('line').attr('y1',4).attr('y2',windTop+windH).attr('stroke',ink).attr('opacity',.5);
+ const dot=tsv.append('circle').attr('r',4.5).attr('stroke',surf).attr('stroke-width',2);
+ const lab=tsv.append('text').attr('font-size',12).attr('font-weight',500).attr('fill',ink).attr('paint-order','stroke').attr('stroke',surf).attr('stroke-width',3);
+ document.getElementById('lg').innerHTML='Jakarta square (CAMS), % of each pollutant\'s daily peak: '+Object.values(P).map(p=>`<span><svg width="16" height="4"><line x1="0" x2="16" y1="2" y2="2" stroke="${p.c}" stroke-width="2" stroke-dasharray="${p.dash}"/></svg>${p.n}</span>`).join('')+'<span>· bars: wind km/h</span>';
+ const scrub=e=>{const r=tsv.node().getBoundingClientRect();h=Math.max(0,Math.min(23,Math.round(x.invert((e.clientX-r.left)/r.width*TW))));hr.value=h;draw();};
+ let drag=false;const tl=tsv.node();tl.addEventListener('pointerdown',e=>{drag=true;tl.setPointerCapture(e.pointerId);scrub(e);});tl.addEventListener('pointermove',e=>{if(drag)scrub(e);});tl.addEventListener('pointerup',()=>drag=false);
+
+ /* map */
+ const W=680,H=430;
+ const svg=d3.select('#map').append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('width','100%').style('display','block').style('border-radius','8px').style('border','.5px solid var(--border)');
+ const bbox={type:'Feature',geometry:{type:'Polygon',coordinates:[[[105.35,-5.35],[108.25,-5.35],[108.25,-7.45],[105.35,-7.45],[105.35,-5.35]]]}};
+ const proj=d3.geoMercator().fitExtent([[0,0],[W,H]],bbox),path=d3.geoPath(proj);
+ const pxPerKm=(proj([106.9,-6.2])[0]-proj([106.8,-6.2])[0])/(0.1*111*Math.cos(6.2*Math.PI/180));
+ svg.append('clipPath').attr('id','clp').append('rect').attr('width',W).attr('height',H);
+ const g=svg.append('g').attr('clip-path','url(#clp)');
+ const gLand=g.append('g'),gCell=g.append('g'),gCoast=g.append('g'),gWind=g.append('g'),gPl=g.append('g'),gTr=g.append('g'),gMark=g.append('g');
+ const cells=gCell.selectAll('rect').data(D.pts).join('rect').each(function(p){const a=proj([p[1]-HALF,p[0]+HALF]),b=proj([p[1]+HALF,p[0]-HALF]);d3.select(this).attr('x',a[0]).attr('y',a[1]).attr('width',b[0]-a[0]).attr('height',b[1]-a[1]);});
+ const winds=gWind.selectAll('g').data(D.pts).join('g').attr('transform',p=>{const q=proj([p[1],p[0]]);return`translate(${q[0]},${q[1]})`});
+ winds.append('line').attr('stroke',ink).attr('stroke-width',1.2).attr('stroke-linecap','round').attr('opacity',.35);
+ winds.append('path').attr('fill',ink).attr('opacity',.35);
+ const trLine=gTr.append('path').attr('fill','none').attr('stroke',ink).attr('stroke-width',2).attr('stroke-dasharray','6 4').attr('opacity',.85);
+ const trDots=gTr.append('g'),trLabs=gTr.append('g');
+ const MK=[{n:'Jakarta',lat:-6.18,lon:106.83,t:'city',dx:0,dy:-12,a:'middle'},{n:'Bogor',lat:-6.6,lon:106.8,t:'town',dx:8,dy:4,a:'start'},{n:'Bandung',lat:-6.92,lon:107.61,t:'town',dx:8,dy:4,a:'start'}]
+  .concat(NAMES.map(n=>{const l=LABEL[n]||[9,4,'start'];return{n,lat:EM[n].lat,lon:EM[n].lon,t:'src',dx:l[0],dy:l[1],a:l[2]};}));
+ MK.forEach(m=>{const q=proj([m.lon,m.lat]);const gg=gMark.append('g').attr('transform',`translate(${q[0]},${q[1]})`);
+  if(m.t==='src')gg.append('rect').attr('x',-5).attr('y',-5).attr('width',10).attr('height',10).attr('transform','rotate(45)').attr('fill',ink).attr('stroke',surf).attr('stroke-width',1.5);
+  else gg.append('circle').attr('r',m.t==='city'?5:3.5).attr('fill',surf).attr('stroke',ink).attr('stroke-width',2);
+  gg.append('text').attr('x',m.dx).attr('y',m.dy).attr('text-anchor',m.a).attr('font-size',m.t==='city'?13:11).attr('font-weight',m.t==='town'?400:500).attr('fill',ink).attr('paint-order','stroke').attr('stroke',surf).attr('stroke-width',3).text(m.n);});
+ ST.forEach(s=>{s.d=km([s.lat,s.lon],JK);s.short=(s.name||'station').trim().slice(0,24);});
+ const near=ST.slice().sort((a,b)=>a.d-b.d);const labelled=new Set(near.slice(0,3).filter(s=>s.d<40));
+ const sts=gMark.selectAll('g.st').data(ST).join('g').attr('class','st').attr('transform',s=>{const q=proj([s.lon,s.lat]);return`translate(${q[0]},${q[1]})`});
+ sts.append('circle').attr('class','ring').attr('r',6).attr('stroke',ink).attr('stroke-width',1.3);
+ sts.append('title').text(s=>`${s.name} (${s.provider})`);
+ sts.append('text').attr('class','sv').attr('x',-10).attr('y',(s,i)=>4+12*[...labelled].indexOf(s)%2).attr('text-anchor','end').attr('font-size',11).attr('fill',ink).attr('paint-order','stroke').attr('stroke',surf).attr('stroke-width',3);
+ gMark.append('text').attr('x',W-10).attr('y',H-10).attr('text-anchor','end').attr('font-size',11).attr('fill',ink2).text('squares: CAMS · plumes and path: ERA5 wind');
+ topo.then(t=>{if(!t)return;const f=topojson.feature(t,t.objects.idn);
+  gLand.selectAll('path').data(f.features).join('path').attr('d',path).attr('fill',neutral);
+  gCoast.append('path').datum(topojson.mesh(t,t.objects.idn,(a,b)=>a===b)).attr('d',path).attr('fill','none').attr('stroke',ink2).attr('stroke-width',1).attr('opacity',.7);});
+ document.getElementById('srcleg').innerHTML=NAMES.map(n=>`<span><span class="sw" style="background:${col(n)};border-radius:50%"></span>${n}</span>`).join('');
+
+ /* emission table */
+ const f0=v=>Math.round(v/1000).toLocaleString()+'k';
+ document.getElementById('emtab').innerHTML='<tr><th>Source</th><th>Type</th><th class="n">SO₂ t/yr (low – central – high)</th><th class="n">NOₓ t/yr</th></tr>'+NAMES.map(n=>{const e=EM[n];return `<tr><td><span class="sw" style="background:${col(n)};border-radius:50%"></span> ${n}${e.approx?' *':''}</td><td>${e.H>100?'coal power, tall stacks':'industrial estate, low stacks'}</td><td class="n">${f0(e.so2.low)} – <b style="font-weight:500">${f0(e.so2.mid)}</b> – ${f0(e.so2.high)}</td><td class="n">${f0(e.nox.low)} – ${f0(e.nox.mid)} – ${f0(e.nox.high)}</td></tr>`;}).join('');
+ document.getElementById('embasis').textContent=`Basis for this day: ${MODEL.emissions.basis}. * position approximate or spread over a large area.`;
+
+ /* source split chart */
+ const SW=680,SH=220,sl=38,sr=12,st=10,sb=22;
+ const ssv=d3.select('#split').append('svg').attr('viewBox',`0 0 ${SW} ${SH}`).attr('width','100%').style('display','block');
+ const sx=d3.scaleBand(d3.range(24),[sl,SW-sr]).padding(.25);
+ const camsSO2=D.so2[J];
+ document.getElementById('splitlg').innerHTML=NAMES.map(n=>`<span><span class="sw" style="background:${col(n)}"></span>${n}</span>`).join('')+`<span><svg width="16" height="4"><line x1="0" x2="16" y1="2" y2="2" stroke="${ink}" stroke-width="2"/></svg>CAMS total, Jakarta square</span>`;
+ const sgAxis=ssv.append('g'),sgBars=ssv.append('g'),sgLine=ssv.append('path').attr('fill','none').attr('stroke',ink).attr('stroke-width',2),sgCur=ssv.append('rect').attr('fill',ink).attr('opacity',.06);
+ d3.range(0,24,3).forEach(t=>ssv.append('text').attr('x',sx(t)+sx.bandwidth()/2).attr('y',SH-4).attr('text-anchor','middle').attr('font-size',11).attr('fill',muted).text(pad(t)+':00'));
+ drawSplit=function(){
+  const rows=d3.range(24).map(i=>{const r={i};NAMES.forEach(k=>r[k]=(JKM[k].so2[i]||0)*scale(k,'so2'));return r;});
+  const ymax=Math.max(d3.max(rows,r=>NAMES.reduce((s,k)=>s+r[k],0)),d3.max(camsSO2)||0,10)*1.1;
+  const sy=d3.scaleLinear([0,ymax],[SH-sb,st]).nice();
+  sgAxis.selectAll('*').remove();
+  sy.ticks(4).forEach(v=>{sgAxis.append('line').attr('x1',sl).attr('x2',SW-sr).attr('y1',sy(v)).attr('y2',sy(v)).attr('stroke',grid);sgAxis.append('text').attr('x',sl-6).attr('y',sy(v)+4).attr('text-anchor','end').attr('font-size',11).attr('fill',muted).text(v);});
+  sgAxis.append('text').attr('x',sl).attr('y',st-1).attr('font-size',11).attr('fill',muted).text('µg/m³');
+  sgBars.selectAll('g').data(d3.stack().keys(NAMES)(rows)).join('g').attr('fill',d=>col(d.key)).selectAll('rect').data(d=>d).join('rect').attr('x',d=>sx(d.data.i)).attr('width',sx.bandwidth()).attr('y',d=>sy(d[1])).attr('height',d=>Math.max(0,sy(d[0])-sy(d[1])-(d[1]-d[0]>0?1:0)));
+  sgLine.attr('d',d3.line().defined(v=>v!=null).x((v,i)=>sx(i)+sx.bandwidth()/2).y(v=>sy(v)).curve(d3.curveMonotoneX)(camsSO2));
+  sgCur.attr('x',sx(h)-2).attr('width',sx.bandwidth()+4).attr('y',st).attr('height',SH-sb-st);
+ };
+
+ /* per-hour redraw */
+ draw=function(){
+  const p=P[cur],arr=D[cur];
+  cells.attr('fill',p.c).attr('fill-opacity',(d,i)=>Math.min(1,(arr[i][h]||0)/p.max)*.8).attr('stroke',p.c).attr('stroke-opacity',.15);
+  winds.each(function(d,i){const s=D.ws[i][h]||0,a=((D.wd[i][h]||0)+180)*Math.PI/180,L=Math.min(30,4+s*1.1),ux=Math.sin(a),uy=-Math.cos(a),X=ux*L/2,Y=uy*L/2;const gg=d3.select(this);
+   gg.select('line').attr('x1',-X).attr('y1',-Y).attr('x2',X).attr('y2',Y);gg.select('path').attr('d',`M${X+ux*4},${Y+uy*4}L${X-uy*3},${Y+ux*3}L${X+uy*3},${Y-ux*3}Z`);});
+  gPl.style('display',cbP.checked?null:'none');gTr.style('display',cbB.checked?null:'none');
+  const pf=(PUFFS[h]||[]).slice().sort((a,b)=>b[1]-a[1]);
+  gPl.selectAll('circle').data(pf).join('circle')
+   .attr('cx',q=>proj([q[3],q[2]])[0]).attr('cy',q=>proj([q[3],q[2]])[1])
+   .attr('r',q=>Math.max(2.5,q[4]*pxPerKm))
+   .attr('fill',q=>q[6]?col(q[0]):'none')
+   .attr('fill-opacity',q=>q[6]?Math.min(.55,.06+.5*Math.sqrt(q[5]*scale(q[0],'so2')/400)):0)
+   .attr('stroke',q=>col(q[0])).attr('stroke-opacity',q=>q[6]?.25:.6).attr('stroke-width',1).attr('stroke-dasharray',q=>q[6]?null:'2 2');
+  const over=NAMES.map(k=>({k,v:(JKM[k].so2[h]||0)*scale(k,'so2')})).filter(o=>o.v>=2).sort((a,b)=>b.v-a.v);
+  document.getElementById('plread').innerHTML=over.length?`At ${pad(h)}:00 the model puts `+over.map(o=>`<b style="font-weight:500;color:${col(o.k)}">${o.k}</b> ≈ ${Math.round(o.v)} µg/m³`).join(', ')+' of SO₂ over Jakarta':`At ${pad(h)}:00 none of the ${NAMES.length} plumes reaches Jakarta's air (under 2 µg/m³)`;
+  const pts=TR[h].map(q=>proj([q[1],q[0]]));
+  trLine.attr('d',d3.line().curve(d3.curveCatmullRom)(pts));
+  trDots.selectAll('circle').data(pts.slice(1)).join('circle').attr('cx',q=>q[0]).attr('cy',q=>q[1]).attr('r',(q,i)=>(i+1)%6===0?3.5:1.8).attr('fill',ink);
+  let lastL=null;const labs=[];pts.forEach((q,i)=>{if(i>0&&i%6===0&&q[0]>0&&q[0]<W){if(!lastL||Math.hypot(q[0]-lastL[0],q[1]-lastL[1])>34){labs.push({q,i});lastL=q;}}});
+  trLabs.selectAll('text').data(labs).join('text').attr('x',o=>o.q[0]+7).attr('y',o=>o.q[1]-6).attr('font-size',11).attr('font-weight',500).attr('fill',ink).attr('paint-order','stroke').attr('stroke',surf).attr('stroke-width',3).text(o=>`−${o.i} h`);
+  sts.select('.ring').attr('fill',s=>s.pm25[h]==null?surf:P.pm.c).attr('fill-opacity',s=>s.pm25[h]==null?1:.2+Math.min(1,s.pm25[h]/145)*.8).attr('stroke-dasharray',s=>s.pm25[h]==null?'3 2':null);
+  sts.select('.sv').text(s=>labelled.has(s)?(s.pm25[h]==null?`${s.short}: no data`:`${s.short}: ${s.pm25[h]}`):'');
+  Object.entries(lines).forEach(([k,l])=>l.attr('stroke-width',k===cur?2.5:1.5).attr('opacity',k===cur?1:.35));
+  const a=D[cur][J],m=Math.max(1,...a.filter(v=>v!=null)),val=a[h];
+  const cy=val==null?y(0):y(val/m*100);
+  cursor.attr('x1',x(h)).attr('x2',x(h));dot.attr('cx',x(h)).attr('cy',cy).attr('fill',p.c);
+  lab.attr('x',h>17?x(h)-8:x(h)+8).attr('text-anchor',h>17?'end':'start').attr('y',Math.max(18,cy-8)).text(val==null?`${p.n} –`:`${p.n} ${Math.round(val).toLocaleString()}`);
+  bars.attr('fill',(d,i)=>i===h?ink:muted).attr('opacity',(d,i)=>i===h?1:.45);
+  document.getElementById('hrout').textContent=pad(h)+':00 WIB';
+  document.getElementById('ramp').style.background=`linear-gradient(90deg,${p.c}10,${p.c})`;
+  document.getElementById('rmax').textContent=p.max.toLocaleString()+' '+p.u;
+  document.getElementById('read').textContent=`Jakarta square (CAMS): ${p.n} ${arr[J][h]==null?'–':Math.round(arr[J][h]).toLocaleString()} ${p.u} · wind ${D.ws[J][h]} km/h from ${comp(D.wd[J][h]||0)}`;
+  document.getElementById('sread').textContent=near.length?('Measured PM2.5 (CAMS in brackets): '+near.slice(0,3).map(s=>`${s.short} ${s.pm25[h]==null?'no data':s.pm25[h]} (${D.pm[s.cell][h]})`).join(' · ')+(ST.length>3?` · ${ST.length} stations on the map`:'')):'No ground PM2.5 stations reported to OpenAQ for this day.';
+  sgCur.attr('x',sx(h)-2);
+ };
+ drawSplit();draw();
+}
+await load(day);
 })();
 </script>
 </body>

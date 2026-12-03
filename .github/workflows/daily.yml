@@ -1,0 +1,98 @@
+name: Daily update
+
+# Every morning: build the newest available day (6 days ago, because ERA5 arrives ~5 days late),
+# fill any gaps from the last 12 days, keep 365 days, and redeploy the site.
+# Run by hand with a start date to backfill.
+
+on:
+  schedule:
+    - cron: '0 23 * * *'          # 23:00 UTC = 06:00 WIB
+  workflow_dispatch:
+    inputs:
+      start:
+        description: 'First day to build (YYYY-MM-DD). Blank = 12 days ago (fills recent gaps only).'
+        required: false
+      end:
+        description: 'Last day to build (YYYY-MM-DD). Blank = 6 days ago.'
+        required: false
+      force:
+        description: 'Rebuild days that already exist'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: daily-update
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get the rolling data (data branch)
+        run: |
+          git clone --depth 1 --branch data "https://github.com/${GITHUB_REPOSITORY}.git" rolling 2>/dev/null || mkdir -p rolling
+          mkdir -p rolling/days
+          rm -rf rolling/.git
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build days
+        env:
+          OPENAQ_API_KEY: ${{ secrets.OPENAQ_API_KEY }}
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          START="${START:-$(date -u -d '12 days ago' +%F)}"
+          ARGS="--out rolling/days --start $START"
+          [ -n "$END" ] && ARGS="$ARGS --end $END"
+          [ "$FORCE" = "true" ] || ARGS="$ARGS --skip-existing"
+          python pipeline/pipeline.py $ARGS
+
+      - name: Keep 365 days and write the index
+        run: python pipeline/site_index.py --rolling rolling/days --examples data/days --index _site/data/index.json --keep-days 365
+
+      - name: Save rolling data (data branch, single commit so the repo does not grow)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tmp="$(mktemp -d)"
+          cp -R rolling/days "$tmp/days"
+          printf '# Rolling data\n\nGenerated daily by the "Daily update" workflow. Last 365 days. Do not edit by hand.\n' > "$tmp/README.md"
+          cd "$tmp"
+          git init -q -b data
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Rolling data $(date -u +%F)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
+
+      - name: Assemble the site
+        run: |
+          mkdir -p _site/data/days
+          cp index.html README.md .nojekyll _site/
+          cp -R data/days/. _site/data/days/
+          cp -R rolling/days/. _site/data/days/
+          du -sh _site
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
