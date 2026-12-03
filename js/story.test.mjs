@@ -93,3 +93,9 @@ test('whyNow CO is not attributed', () => {
   assert.match(w.local, /CO isn't traced/);
   assert.doesNotMatch(w.local, /PM2\.5/);
 });
+
+test('whyNow path reads naturally for inland and sea points', () => {
+  const w = whyNow(day15, 7, 'pm', () => 1);
+  assert.doesNotMatch(w.path, /over inland|over over/);
+  assert.match(w.path, /^Air arriving now was (inland|over [A-Z]|over the Java Sea)/);
+});

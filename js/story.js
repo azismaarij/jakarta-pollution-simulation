@@ -136,7 +136,8 @@ export function whyNow(day, h, pol, scale = () => 1) {
   const p = (back && back[h]) || [];
   const at = k => (p[k] ? nearestPlace(p[k][0], p[k][1]) : null);
   const p12 = at(12), p6 = at(6);
-  const path = p12 && p6 ? `Air arriving now was over ${p12} 12 hours ago and ${p6} 6 hours ago.` : 'No air path for this hour.';
+  const where = pl => (pl === 'inland' ? 'inland' : pl.startsWith('over ') ? pl : `over ${pl}`);
+  const path = p12 && p6 ? `Air arriving now was ${where(p12)} 12 hours ago and ${where(p6)} 6 hours ago.` : 'No air path for this hour.';
   const now = Object.entries(plumes.jk)
     .map(([n, d]) => ({ n, v: ((d[gas] || [])[h] || 0) * scale(n) }))
     .filter(o => o.v >= 2).sort((a, b) => b.v - a.v);
