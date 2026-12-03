@@ -1,0 +1,8 @@
+{"note":"t/yr for 2023. NASA satellite sees Suralaya, Jawa 7 and Cilegon industry as one 179 kt SO2 cluster; it is split here by plant size and controls. Others: EDGAR v8.1 (2022) cells checked against capacity x coal use x sulfur. Jawa 9 & 10 (2025) excluded from 2023.",
+ "sources":{
+  "Suralaya":{"lat":-5.89,"lon":106.03,"H":250,"approx":false,"so2":{"low":130000,"mid":159000,"high":281000},"nox":{"low":60000,"mid":95000,"high":150000}},
+  "Jawa 7":{"lat":-5.992,"lon":106.101,"H":280,"approx":false,"so2":{"low":5000,"mid":20000,"high":40000},"nox":{"low":12000,"mid":20000,"high":30000}},
+  "Labuan":{"lat":-6.37,"lon":105.83,"H":200,"approx":true,"so2":{"low":8000,"mid":13000,"high":21000},"nox":{"low":5000,"mid":8000,"high":11000}},
+  "Lontar":{"lat":-6.059,"lon":106.464,"H":200,"approx":false,"so2":{"low":17000,"mid":30000,"high":46000},"nox":{"low":15000,"mid":25000,"high":33000}},
+  "Cikarang":{"lat":-6.30,"lon":107.15,"H":30,"approx":true,"so2":{"low":30000,"mid":55000,"high":87000},"nox":{"low":30000,"mid":45000,"high":58000}},
+  "Karawang":{"lat":-6.32,"lon":107.33,"H":30,"approx":true,"so2":{"low":8000,"mid":14000,"high":19000},"nox":{"low":10000,"mid":16000,"high":21000}}}}
