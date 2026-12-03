@@ -1,10 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ispu, dailyMean, sourceStats, nearestPlace, nearStations } from './story.js';
+import { ispu, dailyMean, sourceStats, nearestPlace, nearStations, shortAnswer, whyNow } from './story.js';
 
 const load = f => JSON.parse(readFileSync(new URL(`../data/days/2023-08-15/${f}`, import.meta.url)));
 const plumes = load('plumes.json');
+const day15 = { cams: load('cams.json'), plumes, back: load('back.json'), stations: load('stations.json') };
 
 test('ispu bands', () => {
   assert.equal(ispu(15.5).key, 'good'); assert.equal(ispu(15.6).key, 'moderate');
@@ -42,4 +43,53 @@ test('nearStations filters distance and hours', () => {
               { lat: -6.41, lon: 106.86, pm25: Array(24).fill(90) },
               { lat: -6.19, lon: 106.84, pm25: [1, 2, 3, 4, 5].concat(Array(19).fill(null)) }];
   assert.equal(nearStations(st).length, 1);
+});
+
+test('shortAnswer 2023-08-15', () => {
+  const s = shortAnswer(day15).join(' ');
+  assert.match(s, /Cikarang/);
+  assert.match(s, /Suralaya.*never reached/);
+  assert.match(s, /overestimates/);
+  assert.match(s, /Model estimate — see Limits\.$/);
+  assert.doesNotMatch(s, /%/);
+});
+
+test('shortAnswer with nothing arriving', () => {
+  const quiet = structuredClone(day15);
+  for (const k in quiet.plumes.jk) quiet.plumes.jk[k].so2 = Array(24).fill(0);
+  assert.match(shortAnswer(quiet)[1], /^Most of today's SO₂ was likely local/);
+});
+
+test('shortAnswer with null hours and no stations', () => {
+  const gap = structuredClone(day15);
+  gap.cams.pm[10] = gap.cams.pm[10].map((v, i) => (i < 8 ? null : v));
+  gap.stations = { stations: [] };
+  const s = shortAnswer(gap).join(' ');
+  assert.match(s, /from 16 of 24 hours/);
+  assert.doesNotMatch(s, /Measured at/);
+});
+
+test('whyNow 07:00 SO2', () => {
+  const w = whyNow(day15, 7, 'so2', () => 1);
+  assert.equal(w.value, 56); assert.equal(w.category, null);
+  assert.match(w.plumes, /Cikarang/);
+  assert.match(w.path, /12 hours ago/);
+});
+
+test('whyNow PM2.5 has ISPU and regional note', () => {
+  const w = whyNow(day15, 7, 'pm', () => 1);
+  assert.equal(w.category.key, 'unhealthy');
+  assert.match(w.local, /regional/);
+});
+
+test('whyNow handles a 7-source day name', () => {
+  const d = structuredClone(day15);
+  d.plumes.jk['Jawa 9 & 10'] = { so2: Array(24).fill(3), nox: Array(24).fill(3) };
+  assert.match(whyNow(d, 7, 'so2', () => 1).plumes, /Jawa 9 & 10/);
+});
+
+test('whyNow CO is not attributed', () => {
+  const w = whyNow(day15, 7, 'co', () => 1);
+  assert.match(w.local, /CO isn't traced/);
+  assert.doesNotMatch(w.local, /PM2\.5/);
 });
