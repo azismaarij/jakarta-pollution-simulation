@@ -110,7 +110,7 @@ a{color:inherit}
 <script src="https://cdn.jsdelivr.net/npm/d3@7.8.5/dist/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script type="module">
-import { shortAnswer, whyNow, ispu, nearStations, kmBetween, WHO, JK, CELL_JAKARTA as J } from './js/story.js';
+import { shortAnswer, whyNow, ispu, nearStations, windPhrase, WHO, CELL_JAKARTA as J } from './js/story.js';
 
 const dk = matchMedia('(prefers-color-scheme: dark)').matches;
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -123,7 +123,6 @@ const ISPU_BANDS = [[0, 15.5, 'good', 'Good'], [15.5, 55.4, 'moderate', 'Moderat
 const SCEN = { low: 'Low', mid: 'Central', high: 'High' };
 const ICON_PLAY = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>';
 const ICON_PAUSE = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" fill="currentColor"/><rect x="9.5" y="2.5" width="3" height="11" fill="currentColor"/></svg>';
-const comp = d => ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'][Math.round(d / 45) % 8];
 const pad = n => String(n).padStart(2, '0');
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const fmtDay = d => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -167,11 +166,25 @@ sel.onchange = () => load(sel.value);
 const topo = d3.json('https://cdn.jsdelivr.net/npm/datamaps@0.5.10/src/js/data/idn.topo.json').catch(() => null);
 let rt = null; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(rebuild, 200); });
 
+let loadSeq = 0;
 async function load(d) {
-  day = d; sel.value = d;
-  const u = new URL(location); u.searchParams.set('date', d); history.replaceState(null, '', u);
+  const id = ++loadSeq, prevDay = day;
+  sel.value = d;
   const base = `data/days/${d}/`;
-  const [cams, stations, back, plumes] = await Promise.all(['cams.json', 'stations.json', 'back.json', 'plumes.json'].map(f => fetch(base + f).then(r => r.json())));
+  let files;
+  try {
+    files = await Promise.all(['cams.json', 'stations.json', 'back.json', 'plumes.json'].map(f => fetch(base + f).then(r => { if (!r.ok) throw new Error(`${f}: HTTP ${r.status}`); return r.json(); })));
+  } catch (e) {
+    if (id !== loadSeq) return;                       // a newer request is in charge
+    sel.value = prevDay;
+    document.getElementById('daytag').innerHTML = `<span class="tag">${esc(fmtDay(d))} isn't available — showing ${esc(fmtDay(prevDay))}</span>`;
+    if (!DAY) document.getElementById('answer').innerHTML = `<p>This day isn't available. Pick another day above.</p>`;
+    return;
+  }
+  if (id !== loadSeq) return;                         // ignore answers that arrive after a newer request
+  day = d;
+  const u = new URL(location); u.searchParams.set('date', d); history.replaceState(null, '', u);
+  const [cams, stations, back, plumes] = files;
   DAY = { cams, stations, back, plumes };
   const ex = IDX.examples.includes(d);
   document.getElementById('title').textContent = `Where did Jakarta's air come from on ${fmtDay(d)}?`;
@@ -340,7 +353,7 @@ function build(DY) {
     const level = w.value == null ? `<span class="pill"><i style="background:${STATUS.nodata}"></i>${pm.n}: no data</span>`
       : w.category ? `<span class="pill"><i style="background:${STATUS[w.category.key]}"></i>${pm.n} ${Math.round(w.value)} µg/m³ · ${esc(w.category.label)} <span class="stamp">(indicative)</span></span>`
       : `<span class="pill">${pm.n} ${Math.round(w.value).toLocaleString()} µg/m³${w.value > WHO[cur] ? ' · above WHO daily guideline' : ''}</span>`;
-    const windTxt = D.ws[J][h] == null ? '' : ` · wind ${D.ws[J][h]} km/h from the ${comp(D.wd[J][h] || 0)}`;
+    const wp = windPhrase(D.ws[J][h], D.wd[J][h]), windTxt = wp ? ` · ${wp}` : '';
     document.getElementById('why').innerHTML =
       `<p><b style="font-weight:500">${pad(h)}:00 — why the air is like this</b></p>` +
       `<p>${level}<span class="small">${windTxt}</span></p>` +

@@ -29,8 +29,13 @@ export function sourceStats(jk, pol, scale = () => 1) {
     const s = (d[pol] || []).map(v => (v || 0) * scale(name));
     const max = Math.max(0, ...s);
     const total = s.reduce((a, b) => a + b, 0);
-    const hot = s.map((v, h) => (max > 0 && v >= 0.5 * max ? h : -1)).filter(h => h >= 0);
-    return { name, max, total, from: hot.length ? hot[0] : -1, to: hot.length ? hot[hot.length - 1] : -1 };
+    let from = -1, to = -1, start = -1;          // longest contiguous run at or above half the peak
+    for (let h = 0; h <= s.length; h++) {
+      const hot = h < s.length && max > 0 && s[h] >= 0.5 * max;
+      if (hot && start < 0) start = h;
+      if (!hot && start >= 0) { if (h - 1 - start > to - from || from < 0) { from = start; to = h - 1; } start = -1; }
+    }
+    return { name, max, total, from, to };
   }).sort((a, b) => b.total - a.total);
 }
 
@@ -80,12 +85,16 @@ function meanDirection(dirs) {
   return (Math.atan2(x, y) * 180 / Math.PI + 360) % 360;
 }
 
-function windSentence(ws, wd) {
+function windSentence(ws, wd, pm) {
   const night = dailyMean(ws.slice(0, 6)).mean, aft = dailyMean(ws.slice(13, 18)).mean;
   const dir = meanDirection(wd.slice(13, 18));
   if (night == null || aft == null || dir == null) return null;
   const fromNorth = dir >= 300 || dir <= 60;
-  return aft > night && fromNorth ? 'A sea breeze from the north brought cleaner air in the afternoon.' : null;
+  if (!(aft > night && fromNorth)) return null;
+  const pmNight = dailyMean(pm.slice(0, 6)).mean, pmAft = dailyMean(pm.slice(13, 18)).mean;
+  return pmNight != null && pmAft != null && pmAft < pmNight
+    ? 'A sea breeze from the north brought cleaner air in the afternoon.'
+    : 'A sea breeze from the north set in during the afternoon.';
 }
 
 export function shortAnswer(day) {
@@ -99,7 +108,7 @@ export function shortAnswer(day) {
     let worst = -1;
     pm.forEach((v, h) => { if (v != null && (worst < 0 || v > pm[worst])) worst = h; });
     const ratio = Math.round((mean / WHO.pm) * 2) / 2;
-    const vsWho = mean <= WHO.pm ? "below WHO's daily guideline" : `about ${Math.max(1.5, ratio)}× WHO's daily guideline`;
+    const vsWho = mean <= WHO.pm ? "below WHO's daily guideline" : `about ${mean / WHO.pm < 2 ? (mean / WHO.pm).toFixed(1) : ratio}× WHO's daily guideline`;
     let s = `PM2.5 averaged ${r0(mean)} µg/m³${n < 18 ? ` (from ${n} of 24 hours)` : ''}, ${vsWho}; worst at ${pad(worst)}:00 (${pm[worst]}).`;
     const st = nearStations(day.stations && day.stations.stations);
     if (st.length) s += ` Measured at ${st[0].name}: ${r0(dailyMean(st[0].pm25).mean)} µg/m³.`;
@@ -116,7 +125,7 @@ export function shortAnswer(day) {
       (rest.length ? `; smaller share from ${listJoin(rest.map(s => s.name))}` : '') + '.');
   }
   if (never.length && arrived.length) out.push(`Smoke from ${listJoin(never)} never reached the city.`);
-  const wind = windSentence(cams.ws[CELL_JAKARTA], cams.wd[CELL_JAKARTA]);
+  const wind = windSentence(cams.ws[CELL_JAKARTA], cams.wd[CELL_JAKARTA], pm);
   if (wind) out.push(wind);
   if (arrived.length) {
     const outside = outsideByHour(plumes.jk, 'so2'), c = cams.so2[CELL_JAKARTA];
@@ -146,7 +155,8 @@ export function whyNow(day, h, pol, scale = () => 1) {
   let pl = now.length
     ? `Plumes over the city now: ${now.map(o => `${o.n} ≈ ${r0(o.v)}`).join(', ')} µg/m³ ${GAS_LABEL[gas]}.`
     : 'No outside plume over the city this hour.';
-  if (!traced) pl = 'SO₂ plumes (SO₂ partly turns into PM2.5 over hours): ' + pl;
+  if (pol === 'pm') pl = 'SO₂ plumes (SO₂ partly turns into PM2.5 over hours): ' + pl;
+  else if (pol === 'co') pl = 'SO₂ plumes (for reference; CO is not modelled as a plume): ' + pl;
   let local = null;
   if (!traced) {
     local = pol === 'co'
@@ -154,7 +164,8 @@ export function whyNow(day, h, pol, scale = () => 1) {
       : "Most PM2.5 is regional and can't be traced to one source here.";
   } else {
     const c = cams[pol][CELL_JAKARTA][h], o = outsideByHour(plumes.jk, gas, scale)[h];
-    if (c != null && o > c) local = 'The model probably overestimates the plume this hour.';
+    // NOₓ (NO + NO₂) is always larger than NO₂, so an "overestimate" can only be judged for SO₂
+    if (gas === 'so2' && c != null && o > c) local = 'The model probably overestimates the plume this hour.';
     else if (c != null && o < 0.5 * c) local = `Most of the ${GAS_LABEL[gas]} now is likely local: traffic, port and the city's own industry.`;
   }
   const st = nearStations(day.stations && day.stations.stations).slice(0, 2);
@@ -162,4 +173,10 @@ export function whyNow(day, h, pol, scale = () => 1) {
     ? 'Measured PM2.5: ' + st.map(s => `${s.name} ${s.pm25[h] == null ? 'no data' : s.pm25[h]} (model ${cams.pm[CELL_JAKARTA][h] ?? 'no data'})`).join(' · ')
     : null;
   return { value, unit: 'µg/m³', category: pol === 'pm' ? ispu(value) : null, path, plumes: pl, local, measured };
+}
+
+const COMPASS = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'];
+export function windPhrase(ws, wd) {
+  if (ws == null) return '';
+  return wd == null ? `wind ${ws} km/h` : `wind ${ws} km/h from the ${COMPASS[Math.round(wd / 45) % 8]}`;
 }

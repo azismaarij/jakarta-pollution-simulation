@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ispu, dailyMean, sourceStats, nearestPlace, nearStations, shortAnswer, whyNow } from './story.js';
+import { ispu, dailyMean, sourceStats, nearestPlace, nearStations, shortAnswer, whyNow, windPhrase } from './story.js';
 
 const load = f => JSON.parse(readFileSync(new URL(`../data/days/2023-08-15/${f}`, import.meta.url)));
 const plumes = load('plumes.json');
@@ -131,4 +131,42 @@ test('a clean day says below the WHO guideline, never 0x', () => {
   const s = shortAnswer(d)[0];
   assert.doesNotMatch(s, /0×/);
   assert.match(s, /below WHO's daily guideline/);
+});
+
+test('WHO ratio is not inflated on mildly polluted days', () => {
+  const d = structuredClone(day15);
+  d.cams.pm[10] = Array(24).fill(18);
+  assert.match(shortAnswer(d)[0], /about 1\.2× WHO's daily guideline/);
+});
+
+test('CO panel does not talk about PM2.5', () => {
+  const w = whyNow(day15, 3, 'co', () => 1);
+  assert.doesNotMatch(w.plumes, /PM2\.5/);
+  assert.doesNotMatch(w.local, /PM2\.5/);
+});
+
+test('NO2 panel never claims overestimate from NOx vs NO2', () => {
+  const w = whyNow(day15, 2, 'no2', () => 1);
+  assert.doesNotMatch(w.local || '', /overestimates/);
+});
+
+test('source window is one contiguous run, not first-to-last', () => {
+  const s = Array(24).fill(0); s[2] = 10; s[3] = 10; s[20] = 9; s[21] = 9;
+  const [st] = sourceStats({ A: { so2: s, nox: s } }, 'so2');
+  assert.ok(st.to - st.from <= 1, `${st.from}-${st.to}`);
+  assert.equal(st.from, 2);
+});
+
+test('windPhrase handles missing direction and speed', () => {
+  assert.equal(windPhrase(5, null), 'wind 5 km/h');
+  assert.equal(windPhrase(null, 90), '');
+  assert.equal(windPhrase(5, 0), 'wind 5 km/h from the north');
+});
+
+test('sea breeze only claims cleaner air when the air got cleaner', () => {
+  const d = structuredClone(day15);
+  d.cams.pm[10] = Array.from({ length: 24 }, (_, h) => (h >= 13 && h <= 17 ? 90 : 40));
+  const s = shortAnswer(d).join(' ');
+  assert.doesNotMatch(s, /brought cleaner air/);
+  assert.match(s, /sea breeze from the north/);
 });
