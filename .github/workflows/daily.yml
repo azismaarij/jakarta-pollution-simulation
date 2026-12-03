@@ -9,7 +9,7 @@ on:
     - cron: '0 23 * * *'          # 23:00 UTC = 06:00 WIB
   push:
     branches: [main]
-    paths: ['index.html', 'js/**']
+    paths: ['index.html', 'methods.html', 'METHODS.md', 'js/**']
   workflow_dispatch:
     inputs:
       start:
@@ -50,7 +50,7 @@ jobs:
           node-version: '22'
 
       - name: Test the page text logic
-        run: node --test js/story.test.mjs
+        run: node --test js/*.test.mjs
 
       - uses: actions/setup-python@v5
         with:
@@ -88,7 +88,7 @@ jobs:
       - name: Assemble the site
         run: |
           mkdir -p _site/data/days
-          cp index.html README.md .nojekyll _site/
+          cp index.html methods.html METHODS.md README.md .nojekyll _site/
           mkdir -p _site/js && cp js/story.js _site/js/
           cp -R data/days/. _site/data/days/
           cp -R rolling/days/. _site/data/days/

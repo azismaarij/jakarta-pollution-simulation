@@ -40,6 +40,11 @@ python3 -m http.server
 Only the Python standard library is needed. The page's text logic (short answer, why-right-now panel, health
 categories) lives in `js/story.js`; test it with `node --test js/story.test.mjs` (Node 22, no packages).
 
+## Methods and limitations
+
+See [METHODS.md](METHODS.md) (also shown on the site as `methods.html`). Its table of numbers is checked against the
+code by `node --test js/methods.test.mjs`, so update both together.
+
 ## Data
 
 | What | Source |

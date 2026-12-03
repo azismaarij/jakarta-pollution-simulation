@@ -57,6 +57,8 @@ a{color:inherit}
   <span id="daytag"></span>
 </div>
 <p class="stamp" id="updated" style="margin:6px 0 0"></p>
+<p class="note" style="margin:10px 0 0;padding:10px 14px;border-left:3px solid var(--border);border-radius:0">
+<b style="font-weight:500;color:var(--ink)">About these numbers.</b> A simplified model built to explain where Jakarta's air comes from — not official monitoring, a forecast, or health advice. Pollution levels come from a global model (CAMS), not measurements; plume amounts can be off by 2–3×, and only SO₂ and NOₓ from seven big sources are traced. For official readings see <a href="https://www.bmkg.go.id/kualitas-udara/">BMKG</a>. <a href="methods.html">How this works and its limits →</a></p>
 
 <section class="card" id="answer" aria-label="The day in short"></section>
 
@@ -91,20 +93,21 @@ a{color:inherit}
 <div class="legend" id="splitlg" style="grid-template-columns:1fr"></div>
 <div id="split" style="width:100%"></div>
 
-<details><summary>How the plume model works</summary>
-<p>Each source releases a puff of gas every 10 minutes. Puffs are carried by the hourly ERA5 wind (100 m height for tall power-plant chimneys, the average of 10 m and 100 m for low factory stacks), widen with Pasquill–Gifford spreading rates (fast in the sunny afternoon, slow at night), and lose SO₂ at about 3% per hour by day and 1% at night as it turns into sulfate particles. A puff only touches the ground when it sits inside the mixed layer of air near the surface, so a tall chimney's plume stays aloft at night and is brought down in the morning when the sun deepens that layer. Industrial estates start as ~4 km-wide puffs because their boilers are spread over 10–15 km. Puff size on the map is the modelled width (σy); darker means a higher ground-level concentration.</p>
-</details>
-<details><summary>Emission estimates</summary>
+<details><summary>Emission estimates for this day</summary>
 <div class="card"><table id="emtab"></table></div>
 <p class="note" id="embasis"></p>
-<p class="note">No emission inventory is published for these sites year by year. NASA's satellite SO₂ catalogue sees Suralaya, Jawa 7, the new Jawa 9 &amp; 10 units (from March 2025) and Cilegon's industry as one cluster; it is split here by plant size and pollution controls. The other values come from EDGAR v8.1 (year 2022) grid cells around each site, checked against plant size. Labuan's position is approximate, and Cikarang and Karawang are hundreds of factory boilers drawn as one point each. EDGAR also places about 450,000 t/yr of power-sector SO₂ near Labuan (Pandeglang) that NASA's satellites do not see; that cell was left out as a likely allocation error.</p>
 </details>
-<details><summary>Limits</summary>
-<p>The grey squares come from the global CAMS model on a ~44 km grid, not from measurements; ground stations are the PM2.5 monitors that reported to OpenAQ that day. The plume model is a simple Gaussian puff model: it ignores terrain, sea-breeze fronts and chemistry beyond SO₂/NOₓ loss, and its night-time results depend strongly on the assumed mixed-layer depth (floored at 250 m). On some calm nights it gives more SO₂ over Jakarta than CAMS does. Source attribution covers SO₂ and NOₓ from the listed sources only; PM2.5 and CO are not traced. Health categories for hourly values are indicative: the official categories are defined for 24-hour averages.</p>
-</details>
-<details><summary>Data and updates</summary>
-<p>A new day is added every morning for the date six days earlier (the ERA5 weather record appears about five days late). The last 12 months are kept, plus 14–16 August 2023 as an example case from Jakarta's August 2023 pollution crisis. Pollution: CAMS global via Open-Meteo. Wind and mixed-layer depth: ERA5 via Open-Meteo. Ground stations: OpenAQ (US Embassy/AirNow, AirGradient and others). Emissions: NASA global SO₂ source catalogue (Fioletov et al. 2023) and EDGAR v8.1 (European Commission JRC). PM2.5 health categories: BMKG / KLHK regulation P.14/2020; guideline lines: WHO 2021. Map outline: datamaps / Natural Earth. <a href="https://github.com/azismaarij/jakarta-pollution-simulation">Code and data on GitHub</a>.</p>
-</details>
+
+<section class="card" style="margin-top:28px">
+<p><b style="font-weight:500">How this works and its limits</b></p>
+<p class="sub">Data sources, emission assumptions, how the plume model works and what it leaves out, the exact rules behind every sentence, and how good it is.</p>
+<p><a href="methods.html" style="display:inline-flex;align-items:center;min-height:44px">Read the methods and limitations →</a></p>
+</section>
+
+<footer class="stamp" style="margin-top:24px">
+<p class="stamp">Contains modified Copernicus Atmosphere Monitoring Service information 2023–2026, and ERA5 data © ECMWF / Copernicus Climate Change Service (CC BY 4.0). Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains.</p>
+<p class="stamp"><a href="https://open-meteo.com/">Weather and air-quality data by Open-Meteo.com</a> (CC BY 4.0) · Ground stations via <a href="https://openaq.org/">OpenAQ</a> (AirNow, AirGradient and others) · SO₂ sources: NASA / Fioletov et al. 2023 · Emissions: EDGAR v8.1, European Commission JRC · PM2.5 categories: BMKG · Guidelines: WHO 2021 · Map: Natural Earth · <a href="https://github.com/azismaarij/jakarta-pollution-simulation">Code and data</a></p>
+</footer>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7.8.5/dist/d3.min.js"></script>

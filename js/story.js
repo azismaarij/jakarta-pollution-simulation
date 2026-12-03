@@ -5,6 +5,19 @@ export const JK = [-6.18, 106.83];
 export const CELL_JAKARTA = 10;
 export const WHO = { pm: 15, no2: 25, so2: 40, co: 4000 };   // WHO 2021 24-hour guidelines, µg/m³
 
+// Thresholds behind the generated sentences. METHODS.md lists these; js/methods.test.mjs keeps them in sync.
+export const RULES = {
+  arrived: 5,        // µg/m³: a source "reached the city" if its modelled SO₂ over Jakarta hit this in any hour
+  never: 2,          // µg/m³: a source "never reached the city" if it stayed below this all day
+  now: 2,            // µg/m³: a plume counts as "over the city now" at or above this
+  windowShare: 0.5,  // the "mostly HH–HH" window: longest run of hours at or above this share of the source's peak
+  overHours: 3,      // hours where modelled outside SO₂ > CAMS SO₂ before we say the model probably overestimates
+  localHours: 12,    // hours where modelled outside SO₂ < half of CAMS SO₂ before we say most of the rest is local
+  stationKm: 15,     // a ground station counts as "measured in Jakarta" within this distance of the centre
+  stationHours: 6,   // ...and only if it reported at least this many hours that day
+  placeKm: 15,       // the air path names a place only within this distance of it
+};
+
 const ISPU_PM25 = [   // BMKG / KLHK P.14/2020, PM2.5 µg/m³ upper bounds
   [15.5, 'good', 'Good (Baik)'],
   [55.4, 'moderate', 'Moderate (Sedang)'],
@@ -31,7 +44,7 @@ export function sourceStats(jk, pol, scale = () => 1) {
     const total = s.reduce((a, b) => a + b, 0);
     let from = -1, to = -1, start = -1;          // longest contiguous run at or above half the peak
     for (let h = 0; h <= s.length; h++) {
-      const hot = h < s.length && max > 0 && s[h] >= 0.5 * max;
+      const hot = h < s.length && max > 0 && s[h] >= RULES.windowShare * max;
       if (hot && start < 0) start = h;
       if (!hot && start >= 0) { if (h - 1 - start > to - from || from < 0) { from = start; to = h - 1; } start = -1; }
     }
@@ -56,11 +69,11 @@ export function nearestPlace(lat, lon) {
     const d = kmBetween([lat, lon], [la, lo]);
     if (d < bd) { bd = d; best = n; }
   }
-  if (bd <= 15) return best;
+  if (bd <= RULES.placeKm) return best;
   return lat > -6.05 ? 'over the Java Sea' : 'inland';
 }
 
-export function nearStations(stations, maxKm = 15, minHours = 6) {
+export function nearStations(stations, maxKm = RULES.stationKm, minHours = RULES.stationHours) {
   return (stations || [])
     .map(s => ({ ...s, src: s, name: String(s.name || 'station').trim(), km: kmBetween([s.lat, s.lon], JK) }))
     .filter(s => s.km <= maxKm && (s.pm25 || []).filter(v => v != null).length >= minHours)
@@ -115,8 +128,8 @@ export function shortAnswer(day) {
     out.push(s);
   }
   const stats = sourceStats(plumes.jk, 'so2');
-  const arrived = stats.filter(s => s.max >= 5);
-  const never = stats.filter(s => s.max < 2).map(s => s.name);
+  const arrived = stats.filter(s => s.max >= RULES.arrived);
+  const never = stats.filter(s => s.max < RULES.never).map(s => s.name);
   if (!arrived.length) {
     out.push("Most of today's SO₂ was likely local: none of the big outside sources reached the city.");
   } else {
@@ -132,8 +145,8 @@ export function shortAnswer(day) {
     const overH = outside.map((v, h) => (c[h] != null && v > c[h] ? h : -1)).filter(h => h >= 0);
     const over = overH.length, nightOver = overH.filter(h => h <= 6 || h >= 19).length;
     const under = outside.filter((v, h) => c[h] != null && v < 0.5 * c[h]).length;
-    if (over >= 3) out.push(nightOver >= 3 ? 'The model probably overestimates the overnight plume.' : 'The model probably overestimates the plume for a few hours.');
-    else if (under >= 12) out.push("Most of the rest of the SO₂ is likely the city's own traffic, port and industry.");
+    if (over >= RULES.overHours) out.push(nightOver >= RULES.overHours ? 'The model probably overestimates the overnight plume.' : 'The model probably overestimates the plume for a few hours.');
+    else if (under >= RULES.localHours) out.push("Most of the rest of the SO₂ is likely the city's own traffic, port and industry.");
   }
   out.push('Model estimate using the central emission estimate — see Limits.');
   return out;
@@ -151,7 +164,7 @@ export function whyNow(day, h, pol, scale = () => 1) {
   const path = p12 && p6 ? `Air arriving now was ${where(p12)} 12 hours ago and ${where(p6)} 6 hours ago.` : 'No air path for this hour.';
   const now = Object.entries(plumes.jk)
     .map(([n, d]) => ({ n, v: ((d[gas] || [])[h] || 0) * scale(n) }))
-    .filter(o => o.v >= 2).sort((a, b) => b.v - a.v);
+    .filter(o => o.v >= RULES.now).sort((a, b) => b.v - a.v);
   let pl = now.length
     ? `Plumes over the city now: ${now.map(o => `${o.n} ≈ ${r0(o.v)}`).join(', ')} µg/m³ ${GAS_LABEL[gas]}.`
     : 'No outside plume over the city this hour.';
