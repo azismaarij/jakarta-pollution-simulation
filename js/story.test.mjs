@@ -99,3 +99,10 @@ test('whyNow path reads naturally for inland and sea points', () => {
   assert.doesNotMatch(w.path, /over inland|over over/);
   assert.match(w.path, /^Air arriving now was (inland|over [A-Z]|over the Java Sea)/);
 });
+
+test('station names are trimmed in text', () => {
+  const d = structuredClone(day15);
+  d.stations = { stations: [{ name: 'Lab. Lingkungan ', lat: -6.18, lon: 106.83, pm25: Array(24).fill(40) }] };
+  assert.match(shortAnswer(d)[0], /Measured at Lab\. Lingkungan: 40/);
+  assert.match(whyNow(d, 7, 'pm', () => 1).measured, /Lab\. Lingkungan 40/);
+});

@@ -57,7 +57,7 @@ export function nearestPlace(lat, lon) {
 
 export function nearStations(stations, maxKm = 15, minHours = 6) {
   return (stations || [])
-    .map(s => ({ ...s, km: kmBetween([s.lat, s.lon], JK) }))
+    .map(s => ({ ...s, name: String(s.name || 'station').trim(), km: kmBetween([s.lat, s.lon], JK) }))
     .filter(s => s.km <= maxKm && (s.pm25 || []).filter(v => v != null).length >= minHours)
     .sort((a, b) => a.km - b.km);
 }
