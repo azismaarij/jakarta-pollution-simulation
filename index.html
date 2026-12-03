@@ -129,7 +129,7 @@ const sel=document.getElementById('day');
 const addGroup=(label,days)=>{if(!days.length)return;const g=document.createElement('optgroup');g.label=label;days.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=fmtDay(d);g.appendChild(o);});sel.appendChild(g);};
 addGroup('Last 12 months',IDX.days);
 addGroup('Example: August 2023 crisis',IDX.examples);
-if(IDX.days.length)document.getElementById('updated').textContent=`Updated daily · newest day ${fmtDay(IDX.days[0])} (data arrive about 6 days late) · ${IDX.days.length} days kept`;
+if(IDX.days.length)document.getElementById('updated').textContent=`Updated daily · newest day ${fmtDay(IDX.days[0])} (data arrive about 6 days late) · ${IDX.days.length} ${IDX.days.length===1?'day':'days'} kept`;
 const want=new URLSearchParams(location.search).get('date');
 let day=allDays.includes(want)?want:(IDX.latest||allDays[0]);
 const pol=document.getElementById('pol');
