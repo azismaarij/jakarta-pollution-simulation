@@ -50,7 +50,7 @@ test('shortAnswer 2023-08-15', () => {
   assert.match(s, /Cikarang/);
   assert.match(s, /Suralaya.*never reached/);
   assert.match(s, /overestimates/);
-  assert.match(s, /Model estimate — see Limits\.$/);
+  assert.match(s, /Model estimate .*— see Limits\.$/);
   assert.doesNotMatch(s, /%/);
 });
 
@@ -105,4 +105,30 @@ test('station names are trimmed in text', () => {
   d.stations = { stations: [{ name: 'Lab. Lingkungan ', lat: -6.18, lon: 106.83, pm25: Array(24).fill(40) }] };
   assert.match(shortAnswer(d)[0], /Measured at Lab\. Lingkungan: 40/);
   assert.match(whyNow(d, 7, 'pm', () => 1).measured, /Lab\. Lingkungan 40/);
+});
+
+test('nearStations keeps a reference to the original station', () => {
+  const st = [{ name: 'A', lat: -6.18, lon: 106.83, pm25: Array(24).fill(30) }];
+  assert.equal(nearStations(st)[0].src, st[0]);
+});
+
+test('short answer says it uses the central estimate', () => {
+  assert.match(shortAnswer(day15).at(-1), /central emission estimate/);
+});
+
+test('overshoot only in the afternoon is not called overnight', () => {
+  const d = structuredClone(day15);
+  for (const k in d.plumes.jk) d.plumes.jk[k].so2 = Array(24).fill(0);
+  d.plumes.jk.Cikarang.so2 = Array.from({ length: 24 }, (_, h) => (h >= 13 && h <= 16 ? 200 : 6));
+  const s = shortAnswer(d).join(' ');
+  assert.match(s, /overestimates/);
+  assert.doesNotMatch(s, /overnight/);
+});
+
+test('a clean day says below the WHO guideline, never 0x', () => {
+  const d = structuredClone(day15);
+  d.cams.pm[10] = Array(24).fill(3);
+  const s = shortAnswer(d)[0];
+  assert.doesNotMatch(s, /0×/);
+  assert.match(s, /below WHO's daily guideline/);
 });

@@ -57,7 +57,7 @@ export function nearestPlace(lat, lon) {
 
 export function nearStations(stations, maxKm = 15, minHours = 6) {
   return (stations || [])
-    .map(s => ({ ...s, name: String(s.name || 'station').trim(), km: kmBetween([s.lat, s.lon], JK) }))
+    .map(s => ({ ...s, src: s, name: String(s.name || 'station').trim(), km: kmBetween([s.lat, s.lon], JK) }))
     .filter(s => s.km <= maxKm && (s.pm25 || []).filter(v => v != null).length >= minHours)
     .sort((a, b) => a.km - b.km);
 }
@@ -99,7 +99,8 @@ export function shortAnswer(day) {
     let worst = -1;
     pm.forEach((v, h) => { if (v != null && (worst < 0 || v > pm[worst])) worst = h; });
     const ratio = Math.round((mean / WHO.pm) * 2) / 2;
-    let s = `PM2.5 averaged ${r0(mean)} µg/m³${n < 18 ? ` (from ${n} of 24 hours)` : ''}, about ${ratio}× WHO's daily guideline; worst at ${pad(worst)}:00 (${pm[worst]}).`;
+    const vsWho = mean <= WHO.pm ? "below WHO's daily guideline" : `about ${Math.max(1.5, ratio)}× WHO's daily guideline`;
+    let s = `PM2.5 averaged ${r0(mean)} µg/m³${n < 18 ? ` (from ${n} of 24 hours)` : ''}, ${vsWho}; worst at ${pad(worst)}:00 (${pm[worst]}).`;
     const st = nearStations(day.stations && day.stations.stations);
     if (st.length) s += ` Measured at ${st[0].name}: ${r0(dailyMean(st[0].pm25).mean)} µg/m³.`;
     out.push(s);
@@ -119,12 +120,13 @@ export function shortAnswer(day) {
   if (wind) out.push(wind);
   if (arrived.length) {
     const outside = outsideByHour(plumes.jk, 'so2'), c = cams.so2[CELL_JAKARTA];
-    const over = outside.filter((v, h) => c[h] != null && v > c[h]).length;
+    const overH = outside.map((v, h) => (c[h] != null && v > c[h] ? h : -1)).filter(h => h >= 0);
+    const over = overH.length, nightOver = overH.filter(h => h <= 6 || h >= 19).length;
     const under = outside.filter((v, h) => c[h] != null && v < 0.5 * c[h]).length;
-    if (over >= 3) out.push('The model probably overestimates the overnight plume.');
+    if (over >= 3) out.push(nightOver >= 3 ? 'The model probably overestimates the overnight plume.' : 'The model probably overestimates the plume for a few hours.');
     else if (under >= 12) out.push("Most of the rest of the SO₂ is likely the city's own traffic, port and industry.");
   }
-  out.push('Model estimate — see Limits.');
+  out.push('Model estimate using the central emission estimate — see Limits.');
   return out;
 }
 
