@@ -22,7 +22,8 @@
 | Wind arrows | Wind 10 m above the ground | Reanalysis (ERA5), i.e. a model fitted to observations |
 | Coloured puffs | Where each source's smoke is, released every 10 minutes over the last 24 hours | Our plume model |
 | Dashed path | Where the air arriving in Jakarta was over the previous 24 hours | Traced from ERA5 wind |
-| Station circles | PM2.5 from ground monitors that reported to OpenAQ that day | Measured |
+| Station circles | PM2.5 from ground monitors that reported to OpenAQ that day (hover or tap for the name and value) | Measured |
+| Thin grey lines and italic names | Province, regency (kabupaten) and city (kota) borders, for orientation | Official boundaries (BPS, 2020) |
 | Short answer and "why right now" | Sentences generated from the above by fixed rules (section 6) | Derived |
 
 ## 2. Data sources
@@ -148,6 +149,7 @@ These rows are checked against the code by an automated test (`js/methods.test.m
 
 | Date | Change |
 |---|---|
+| 2026-12-03 | Added faint province, regency and city borders with area names. |
 | 2026-12-03 | Redesigned page: short answer, map first, "why right now" panel, health categories, this document. |
 | 2026-12-03 | Industrial estates start ~4 km wide; low stacks use the mean of 10 m and 100 m wind; mixed-layer floor raised from 100 m to 250 m (calm-night pile-ups were unrealistic). |
 | 2026-12-03 | Added Jawa 7, Labuan, and Jawa 9 & 10 (in the model from 1 Mar 2025; commercial operation began 5 Mar 2025). Daily updates, 365-day window. |
@@ -173,4 +175,6 @@ Found an error, a better emission figure, or a missing source? Open an issue at
   Centre ([dataset page](https://edgar.jrc.ec.europa.eu/dataset_ap81)), used under its conditions of use.
 - **Health categories:** BMKG PM2.5 categories (Ministry of Environment and Forestry regulation P.14/2020);
   WHO Global Air Quality Guidelines (2021).
-- **Map outline:** datamaps / Natural Earth.
+- **Area borders:** regency and city boundaries from BPS – Statistics Indonesia, via OCHA / HDX and
+  [geoBoundaries](https://www.geoboundaries.org/) (IDN ADM2, 2020), CC BY 3.0 IGO; simplified for the web.
+- **Coastline and provinces:** datamaps / Natural Earth.

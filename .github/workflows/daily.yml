@@ -9,7 +9,7 @@ on:
     - cron: '0 23 * * *'          # 23:00 UTC = 06:00 WIB
   push:
     branches: [main]
-    paths: ['index.html', 'methods.html', 'METHODS.md', 'js/**']
+    paths: ['index.html', 'methods.html', 'METHODS.md', 'js/**', 'data/boundaries.json']
   workflow_dispatch:
     inputs:
       start:
@@ -90,6 +90,7 @@ jobs:
           mkdir -p _site/data/days
           cp index.html methods.html METHODS.md README.md .nojekyll _site/
           mkdir -p _site/js && cp js/story.js _site/js/
+          cp data/boundaries.json _site/data/
           cp -R data/days/. _site/data/days/
           cp -R rolling/days/. _site/data/days/
           du -sh _site

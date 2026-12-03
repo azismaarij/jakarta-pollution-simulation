@@ -41,7 +41,11 @@ th,td{text-align:left;padding:6px 8px;border-bottom:.5px solid var(--border);ver
 th{font-weight:500;color:var(--ink2)}
 td.n{text-align:right;font-variant-numeric:tabular-nums}
 details{border-top:.5px solid var(--border);padding:4px 0}
-details summary{cursor:pointer;font-size:17px;font-weight:500;min-height:44px;display:flex;align-items:center}
+details summary{cursor:pointer;font-size:17px;font-weight:500;min-height:44px;line-height:44px}
+.about .short{display:none}
+#answer .more{display:none;margin-top:4px}
+#map{width:min(900px,calc(100vw - 32px));margin-left:calc(50% - min(900px,calc(100vw - 32px)) / 2)}
+@media (max-width:600px){.about .long{display:none}.about .short{display:inline}#answer:not(.open) p.extra{display:none}#answer .more{display:inline-flex}}
 details p{font-size:15px}
 svg text{font-family:inherit}
 a{color:inherit}
@@ -57,12 +61,12 @@ a{color:inherit}
   <span id="daytag"></span>
 </div>
 <p class="stamp" id="updated" style="margin:6px 0 0"></p>
-<p class="note" style="margin:10px 0 0;padding:10px 14px;border-left:3px solid var(--border);border-radius:0">
-<b style="font-weight:500;color:var(--ink)">About these numbers.</b> A simplified model built to explain where Jakarta's air comes from — not official monitoring, a forecast, or health advice. Pollution levels come from a global model (CAMS), not measurements; plume amounts can be off by 2–3×, and only SO₂ and NOₓ from seven big sources are traced. For official readings see <a href="https://www.bmkg.go.id/kualitas-udara/">BMKG</a>. <a href="methods.html">How this works and its limits →</a></p>
+<p class="note about" style="margin:10px 0 0;padding:8px 14px;border-left:3px solid var(--border);border-radius:0">
+<b style="font-weight:500;color:var(--ink)">About these numbers.</b> <span class="short">Model estimate, not official data. <a href="methods.html">How it works and its limits →</a></span><span class="long">A simplified model built to explain where Jakarta's air comes from — not official monitoring, a forecast, or health advice. Pollution levels come from a global model (CAMS), not measurements; plume amounts can be off by 2–3×, and only SO₂ and NOₓ from seven big sources are traced. For official readings see <a href="https://www.bmkg.go.id/kualitas-udara/">BMKG</a>. <a href="methods.html">How this works and its limits →</a></span></p>
 
 <section class="card" id="answer" aria-label="The day in short"></section>
 
-<div id="map" style="width:100%"></div>
+<div id="map"></div>
 <div id="controls">
   <div class="row" style="flex-wrap:nowrap;margin-top:8px">
     <button id="play" aria-label="Play the day"></button>
@@ -76,6 +80,7 @@ a{color:inherit}
   <div class="row" style="gap:4px 16px">
     <label class="tg"><input type="checkbox" id="cbP" checked>Source plumes</label>
     <label class="tg"><input type="checkbox" id="cbB" checked>Path of Jakarta's air</label>
+    <label class="tg"><input type="checkbox" id="cbA" checked>Area borders</label>
   </div>
 </div>
 
@@ -87,13 +92,13 @@ a{color:inherit}
 <p class="note" id="c1note"></p>
 <div id="chart1" style="width:100%;cursor:pointer;touch-action:none"></div>
 
-<h2>SO₂ over Jakarta by source</h2>
+<h2>SO₂ over Jakarta by source, µg/m³</h2>
 <p class="note">Bars: SO₂ the plume model puts over central Jakarta (average over an ~18 km box) from each outside source. Line: CAMS model total (coarse 44 km grid), which also includes the city's own traffic, port and industry. On calm nights the plume model can exceed the CAMS total: it keeps narrow plumes that CAMS spreads over a 44 km square.</p>
 <div class="row" style="margin-bottom:6px"><span class="small">Emission estimate:</span><div class="row" id="scen"></div></div>
 <div class="legend" id="splitlg" style="grid-template-columns:1fr"></div>
 <div id="split" style="width:100%"></div>
 
-<details><summary>Emission estimates for this day</summary>
+<details class="card" style="padding:4px 16px"><summary>Emission estimates for this day</summary>
 <div class="card"><table id="emtab"></table></div>
 <p class="note" id="embasis"></p>
 </details>
@@ -106,7 +111,7 @@ a{color:inherit}
 
 <footer class="stamp" style="margin-top:24px">
 <p class="stamp">Contains modified Copernicus Atmosphere Monitoring Service information 2023–2026, and ERA5 data © ECMWF / Copernicus Climate Change Service (CC BY 4.0). Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains.</p>
-<p class="stamp"><a href="https://open-meteo.com/">Weather and air-quality data by Open-Meteo.com</a> (CC BY 4.0) · Ground stations via <a href="https://openaq.org/">OpenAQ</a> (AirNow, AirGradient and others) · SO₂ sources: NASA / Fioletov et al. 2023 · Emissions: EDGAR v8.1, European Commission JRC · PM2.5 categories: BMKG · Guidelines: WHO 2021 · Map: Natural Earth · <a href="https://github.com/azismaarij/jakarta-pollution-simulation">Code and data</a></p>
+<p class="stamp"><a href="https://open-meteo.com/">Weather and air-quality data by Open-Meteo.com</a> (CC BY 4.0) · Ground stations via <a href="https://openaq.org/">OpenAQ</a> (AirNow, AirGradient and others) · SO₂ sources: NASA / Fioletov et al. 2023 · Emissions: EDGAR v8.1, European Commission JRC · PM2.5 categories: BMKG · Guidelines: WHO 2021 · Area borders: BPS – Statistics Indonesia via OCHA / HDX and geoBoundaries (CC BY 3.0 IGO) · Coastline: Natural Earth · <a href="https://github.com/azismaarij/jakarta-pollution-simulation">Code and data</a></p>
 </footer>
 </main>
 
@@ -119,7 +124,7 @@ const dk = matchMedia('(prefers-color-scheme: dark)').matches;
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const ink = css('--ink'), ink2 = css('--ink2'), muted = css('--muted'), surf = css('--surface'), grid = css('--grid'), neutral = css('--neutral');
 const P = { no2: { n: 'NO₂', max: 120 }, so2: { n: 'SO₂', max: 85 }, co: { n: 'CO', max: 4200 }, pm: { n: 'PM2.5', max: 145 } };
-const SRC_COL = { 'Suralaya': dk ? '#9085e9' : '#6250d6', 'Jawa 9 & 10': dk ? '#b9b1f2' : '#3c3489', 'Jawa 7': dk ? '#3987e5' : '#2a78d6', 'Labuan': dk ? '#c98500' : '#eda100', 'Lontar': dk ? '#d55181' : '#e87ba4', 'Cikarang': dk ? '#0ca30c' : '#008300', 'Karawang': dk ? '#e66767' : '#e34948' };
+const SRC_COL = { 'Suralaya': dk ? '#9085e9' : '#6250d6', 'Jawa 9 & 10': dk ? '#b9b1f2' : '#3c3489', 'Jawa 7': dk ? '#3987e5' : '#2a78d6', 'Labuan': dk ? '#c98500' : '#a86f00', 'Lontar': dk ? '#d55181' : '#c2457a', 'Cikarang': dk ? '#0ca30c' : '#008300', 'Karawang': dk ? '#e66767' : '#e34948' };
 const LABEL = { 'Suralaya': [9, -6, 'start'], 'Jawa 9 & 10': [-9, -6, 'end'], 'Jawa 7': [0, 20, 'middle'], 'Labuan': [9, 4, 'start'], 'Lontar': [-2, 20, 'middle'], 'Cikarang': [0, 22, 'middle'], 'Karawang': [9, -8, 'start'] };
 const STATUS = { good: '#0ca30c', moderate: '#fab219', unhealthy: '#ec835a', very: '#d03b3b', hazardous: '#7b2d8e', nodata: '#898781' };
 const ISPU_BANDS = [[0, 15.5, 'good', 'Good'], [15.5, 55.4, 'moderate', 'Moderate'], [55.4, 150.4, 'unhealthy', 'Unhealthy'], [150.4, 250.4, 'very', 'Very unhealthy'], [250.4, 1e9, 'hazardous', 'Hazardous']];
@@ -154,7 +159,7 @@ const pol = document.getElementById('pol');
 Object.entries(P).forEach(([k, v]) => { const b = document.createElement('button'); b.textContent = v.n; b.className = k === cur ? 'on' : ''; b.onclick = () => { cur = k; [...pol.children].forEach(z => z.classList.toggle('on', z === b)); rebuild(); }; pol.appendChild(b); });
 const sc = document.getElementById('scen');
 Object.entries(SCEN).forEach(([k, v]) => { const b = document.createElement('button'); b.textContent = v; b.className = k === scen ? 'on' : ''; b.onclick = () => { scen = k; [...sc.children].forEach(z => z.classList.toggle('on', z === b)); draw(); drawSplit(); }; sc.appendChild(b); });
-const cbP = document.getElementById('cbP'), cbB = document.getElementById('cbB'); cbP.onchange = () => draw(); cbB.onchange = () => draw();
+const cbP = document.getElementById('cbP'), cbB = document.getElementById('cbB'), cbA = document.getElementById('cbA'); cbP.onchange = () => draw(); cbB.onchange = () => draw(); cbA.onchange = () => draw();
 const hr = document.getElementById('hr'); hr.oninput = () => { h = +hr.value; draw(); };
 const pl = document.getElementById('play'); pl.innerHTML = ICON_PLAY;
 pl.onclick = () => {
@@ -167,6 +172,7 @@ const step = k => { const i = sorted.indexOf(day) + k; if (i >= 0 && i < sorted.
 document.getElementById('prev').onclick = () => step(-1); document.getElementById('next').onclick = () => step(1);
 sel.onchange = () => load(sel.value);
 const topo = d3.json('https://cdn.jsdelivr.net/npm/datamaps@0.5.10/src/js/data/idn.topo.json').catch(() => null);
+const areas = d3.json('data/boundaries.json').catch(() => null);
 let rt = null; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(rebuild, 200); });
 
 let loadSeq = 0;
@@ -194,7 +200,9 @@ async function load(d) {
   document.title = `Jakarta pollution simulation — ${fmtDay(d)}`;
   document.getElementById('daytag').innerHTML = ex ? '<span class="tag">Example case · August 2023 crisis</span>' : '';
   const names = Object.keys(plumes.emissions.sources);
-  document.getElementById('answer').innerHTML = shortAnswer(DAY).map((s, i, a) => `<p class="${i === a.length - 1 ? 'sub' : ''}">${withDots(s, names)}</p>`).join('');
+  const ans = document.getElementById('answer'); ans.classList.remove('open');
+  ans.innerHTML = shortAnswer(DAY).map((s, i, a) => `<p class="${i === a.length - 1 ? 'sub ' : ''}${i >= 2 ? 'extra' : ''}">${withDots(s, names)}</p>`).join('') + '<button class="more" type="button">Show the full answer</button>';
+  ans.querySelector('.more').onclick = e => { ans.classList.toggle('open'); e.target.textContent = ans.classList.contains('open') ? 'Show less' : 'Show the full answer'; };
   rebuild();
 }
 function rebuild() { if (DAY) build(DAY); }
@@ -219,7 +227,7 @@ function build(DY) {
   const hatch = defs.append('pattern').attr('id', 'hatch').attr('width', 6).attr('height', 6).attr('patternUnits', 'userSpaceOnUse').attr('patternTransform', 'rotate(45)');
   hatch.append('line').attr('x1', 0).attr('y1', 0).attr('x2', 0).attr('y2', 6).attr('stroke', muted).attr('stroke-width', 1).attr('opacity', .5);
   const g = svg.append('g').attr('clip-path', 'url(#clp)');
-  const gLand = g.append('g'), gCell = g.append('g'), gCoast = g.append('g'), gWind = g.append('g'), gPl = g.append('g'), gTr = g.append('g'), gMark = g.append('g');
+  const gLand = g.append('g'), gCell = g.append('g'), gArea = g.append('g'), gCoast = g.append('g'), gWind = g.append('g'), gPl = g.append('g'), gTr = g.append('g'), gMark = g.append('g');
   const HALF = 0.2;
   const cells = gCell.selectAll('rect').data(D.pts).join('rect').each(function (p) { const a = proj([p[1] - HALF, p[0] + HALF]), b = proj([p[1] + HALF, p[0] - HALF]); d3.select(this).attr('x', a[0]).attr('y', a[1]).attr('width', b[0] - a[0]).attr('height', b[1] - a[1]); });
   const winds = gWind.selectAll('g').data(D.pts).join('g').attr('transform', p => { const q = proj([p[1], p[0]]); return `translate(${q[0]},${q[1]})`; });
@@ -238,25 +246,43 @@ function build(DY) {
     else gg.append('circle').attr('r', (m.t === 'city' ? 5 : 3.5) * fsc).attr('fill', surf).attr('stroke', ink).attr('stroke-width', 2 * fsc);
     outline(gg.append('text').attr('x', m.dx * fsc).attr('y', m.dy * fsc).attr('text-anchor', m.a).attr('font-size', F(m.t === 'city' ? 13 : 11)).attr('font-weight', m.t === 'town' ? 400 : 500).text(m.n));
   });
-  const near = nearStations(ST);
-  const labelled = new Set(near.slice(0, 2).map(n => n.src));
   const sts = gMark.selectAll('g.st').data(ST).join('g').attr('class', 'st').attr('transform', s => { const q = proj([s.lon, s.lat]); return `translate(${q[0]},${q[1]})`; });
   sts.append('circle').attr('class', 'ring').attr('r', 6 * fsc).attr('stroke', ink).attr('stroke-width', 1.3 * fsc);
   sts.append('title').text(s => `${s.name} (${s.provider})`);
-  outline(sts.append('text').attr('class', 'sv').attr('x', -10 * fsc).attr('y', (s) => ([...labelled].indexOf(s) === 1 ? 16 : 4) * fsc).attr('text-anchor', 'end').attr('font-size', F(11)));
   if (!narrow) gMark.append('text').attr('x', W - 10).attr('y', H - 10).attr('text-anchor', 'end').attr('font-size', F(11)).attr('fill', ink2).text('grey squares: CAMS model · plumes and path: ERA5 wind');
+  areas.then(a => {
+    if (!a) return;
+    gArea.selectAll('path').data(a.features).join('path').attr('d', path).attr('fill', 'none').attr('stroke', ink2)
+      .attr('stroke-width', d => (d.properties.kind === 'kota' ? .5 : .8) * Math.min(fsc, 1.6)).attr('stroke-dasharray', d => d.properties.kind === 'kota' ? '2 2' : null).attr('opacity', .45);
+    if (narrow) return;
+    const seen = new Set(), taken = MK.map(m => proj([m.lon, m.lat]));
+    a.features.forEach(ft => {
+      const name = ft.properties.name.replace(/^Kota /, '');
+      if (/^Jakarta/.test(name) || seen.has(name)) return;
+      // planar centre of the largest piece (the source rings wind the opposite way to what d3-geo expects)
+      const rings = ft.geometry.coordinates.map(p => p[0].map(q => proj(q)));
+      const big = rings.reduce((m, r) => Math.abs(d3.polygonArea(r)) > Math.abs(d3.polygonArea(m)) ? r : m);
+      const c = d3.polygonCentroid(big);
+      const half = name.length * 2.9 * fsc;          // rough half-width of the italic label
+      if (!isFinite(c[0]) || c[0] - half < 4 || c[0] + half > W - 4 || c[1] < 14 * fsc || c[1] > H - 24) return;
+      if (taken.some(t => Math.hypot(t[0] - c[0], t[1] - c[1]) < 42 * fsc)) return;
+      seen.add(name); taken.push(c);
+      gArea.append('text').attr('x', c[0]).attr('y', c[1]).attr('text-anchor', 'middle').attr('font-size', F(10)).attr('font-style', 'italic').attr('fill', ink2).attr('opacity', .7).text(name);
+    });
+  });
   topo.then(t => {
     if (!t) return; const f = topojson.feature(t, t.objects.idn);
     gLand.selectAll('path').data(f.features).join('path').attr('d', path).attr('fill', neutral);
     gCoast.append('path').datum(topojson.mesh(t, t.objects.idn, (a, b) => a === b)).attr('d', path).attr('fill', 'none').attr('stroke', ink2).attr('stroke-width', fsc).attr('opacity', .7);
+    gArea.append('path').datum(topojson.mesh(t, t.objects.idn, (a, b) => a !== b)).attr('d', path).attr('fill', 'none').attr('stroke', ink2).attr('stroke-width', 1.4 * Math.min(fsc, 1.6)).attr('stroke-dasharray', '6 3').attr('opacity', .55);
   });
 
   /* ---------- merged legend ---------- */
   const pm = P[cur];
   document.getElementById('legend').innerHTML =
-    `<div><b>Grey squares: CAMS model ${pm.n}</b><span><svg width="90" height="10"><defs><linearGradient id="lg1"><stop offset="0" stop-color="${ink}" stop-opacity=".03"/><stop offset="1" stop-color="${ink}" stop-opacity=".7"/></linearGradient></defs><rect width="90" height="10" rx="2" fill="url(#lg1)"/></svg> 0 – ${pm.max.toLocaleString()} µg/m³</span><span><svg width="14" height="10"><rect width="14" height="10" fill="url(#hatch)" stroke="${muted}" stroke-width=".5"/></svg>no data</span></div>` +
+    `<div><b>Grey squares: CAMS model ${pm.n}</b><span><svg width="90" height="10"><defs><linearGradient id="lg1"><stop offset="0" stop-color="${ink}" stop-opacity=".02"/><stop offset="1" stop-color="${ink}" stop-opacity=".45"/></linearGradient></defs><rect width="90" height="10" rx="2" fill="url(#lg1)"/></svg> 0 – ${pm.max.toLocaleString()} µg/m³</span><span><svg width="14" height="10"><rect width="14" height="10" fill="url(#hatch)" stroke="${muted}" stroke-width=".5"/></svg>no data</span></div>` +
     `<div><b>Plumes by source</b>${NAMES.map(n => `<span><span class="dot" style="background:${col(n)}"></span>${esc(n)}</span>`).join('')}<span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-dasharray="2 2"/></svg>aloft, not touching the ground</span></div>` +
-    `<div><b>Lines and markers</b><span><svg width="22" height="8"><line x1="0" x2="22" y1="4" y2="4" stroke="currentColor" stroke-width="2" stroke-dasharray="5 3"/></svg>path of Jakarta's air (dots every hour)</span><span><svg width="12" height="12"><rect x="2" y="2" width="8" height="8" transform="rotate(45 6 6)" fill="currentColor"/></svg>source</span><span><svg width="14" height="14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>PM2.5 station</span><span>→ wind toward</span></div>`;
+    `<div><b>Lines and markers</b><span><svg width="22" height="8"><line x1="0" x2="22" y1="4" y2="4" stroke="currentColor" stroke-width="2" stroke-dasharray="5 3"/></svg>path of Jakarta's air (dots every hour)</span><span><svg width="12" height="12"><rect x="2" y="2" width="8" height="8" transform="rotate(45 6 6)" fill="currentColor"/></svg>source</span><span><svg width="14" height="14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>PM2.5 station</span><span>→ wind toward</span><span><svg width="22" height="8"><line x1="0" x2="22" y1="4" y2="4" stroke="currentColor" stroke-width="1.4" stroke-dasharray="6 3" opacity=".6"/></svg>province border</span><span><svg width="22" height="8"><line x1="0" x2="22" y1="4" y2="4" stroke="currentColor" stroke-width=".8" opacity=".5"/></svg>regency / city border</span></div>`;
 
   /* ---------- emission table ---------- */
   const f0 = v => Math.round(v / 1000).toLocaleString() + 'k';
@@ -267,11 +293,11 @@ function build(DY) {
   const series = D[cur][J];
   const guide = WHO[cur];
   const dmax = d3.max(series.filter(v => v != null)) || 0;
-  document.getElementById('c1title').textContent = `${pm.n} over central Jakarta (CAMS model)`;
+  document.getElementById('c1title').textContent = `${pm.n} over central Jakarta, µg/m³ (CAMS model)`;
   document.getElementById('c1note').textContent = cur === 'pm'
     ? 'Shaded bands: Indonesian air-quality categories (ISPU, BMKG). Hourly values are indicative; the categories are defined for 24-hour averages.'
     : `Dashed line: WHO daily guideline (${guide.toLocaleString()} µg/m³). Gaps mean no model data.`;
-  const TW = 680, ml = 46, mr = 14, top = 10 + 14 * fsc, lineH = 150, windTop = lineH + 34, windH = 34, TH = windTop + windH + 22 * fsc;
+  const TW = 680, ml = 46, mr = 14, top = 10 + 14 * fsc, lineH = 150, windTop = lineH + 52, windH = 34, TH = windTop + windH + 22 * fsc;
   const c1 = d3.select('#chart1').append('svg').attr('viewBox', `0 0 ${TW} ${TH}`).attr('width', '100%').attr('role', 'img').attr('aria-label', `${pm.n} by hour in µg/m³`).style('display', 'block');
   const x = d3.scaleLinear([0, 23], [ml, TW - mr]);
   const ytop = Math.max(dmax, guide) * 1.12;
@@ -281,14 +307,13 @@ function build(DY) {
       if (lo >= y.domain()[1]) return;
       const y0 = y(lo), y1 = y(Math.min(hi, y.domain()[1]));
       c1.append('rect').attr('x', ml).attr('width', TW - mr - ml).attr('y', y1).attr('height', y0 - y1).attr('fill', STATUS[key]).attr('opacity', .13);
-      if (y0 - y1 > 14 * fsc) c1.append('text').attr('x', TW - mr - 4).attr('y', y1 + 13 * fsc).attr('text-anchor', 'end').attr('font-size', F(11)).attr('fill', ink2).text(label);
+      if (y0 - y1 > 14 * fsc) c1.append('text').attr('x', ml + 6).attr('y', y1 + 13 * fsc).attr('text-anchor', 'start').attr('font-size', F(11)).attr('fill', ink2).text(label);
     });
   } else {
     c1.append('line').attr('x1', ml).attr('x2', TW - mr).attr('y1', y(guide)).attr('y2', y(guide)).attr('stroke', ink2).attr('stroke-dasharray', '6 4');
     c1.append('text').attr('x', TW - mr - 4).attr('y', y(guide) - 5).attr('text-anchor', 'end').attr('font-size', F(11)).attr('fill', ink2).text(`WHO daily guideline ${guide.toLocaleString()}`);
   }
   y.ticks(4).forEach(v => { c1.append('line').attr('x1', ml).attr('x2', TW - mr).attr('y1', y(v)).attr('y2', y(v)).attr('stroke', grid).attr('opacity', .7); c1.append('text').attr('x', ml - 6).attr('y', y(v) + 4).attr('text-anchor', 'end').attr('font-size', F(11)).attr('fill', muted).text(v.toLocaleString()); });
-  c1.append('text').attr('x', ml - 6).attr('y', top - 8 * fsc).attr('text-anchor', 'end').attr('font-size', F(10)).attr('fill', muted).text('µg/m³');
   c1.append('path').datum(series).attr('d', d3.line().defined(v => v != null).x((d, i) => x(i)).y(v => y(v)).curve(d3.curveMonotoneX)).attr('fill', 'none').attr('stroke', ink).attr('stroke-width', 2.5).attr('stroke-linecap', 'round');
   const ws = D.ws[J], wd = D.wd[J];
   const yw = d3.scaleLinear([0, Math.max(22, d3.max(ws) || 0)], [windTop + windH, windTop]);
@@ -309,7 +334,7 @@ function build(DY) {
   const ssv = d3.select('#split').append('svg').attr('viewBox', `0 0 ${SW} ${SH}`).attr('width', '100%').attr('role', 'img').attr('aria-label', 'Modelled SO₂ over Jakarta by source, with the CAMS model total').style('display', 'block');
   const sx = d3.scaleBand(d3.range(24), [sl, SW - sr]).padding(.25);
   const camsSO2 = D.so2[J];
-  document.getElementById('splitlg').innerHTML = `<div>${NAMES.map(n => `<span><span class="dot" style="background:${col(n)};border-radius:2px"></span>${esc(n)}</span>`).join('')}<span><svg width="16" height="4"><line x1="0" x2="16" y1="2" y2="2" stroke="${ink}" stroke-width="2"/></svg>CAMS model total (coarse 44 km grid)</span></div>`;
+  document.getElementById('splitlg').innerHTML = `<div>${NAMES.map(n => `<span><span class="dot" style="background:${col(n)}"></span>${esc(n)}</span>`).join('')}<span><svg width="16" height="4"><line x1="0" x2="16" y1="2" y2="2" stroke="${ink}" stroke-width="2"/></svg>CAMS model total (coarse 44 km grid)</span></div>`;
   const sgAxis = ssv.append('g'), sgBars = ssv.append('g'), sgLine = ssv.append('path').attr('fill', 'none').attr('stroke', ink).attr('stroke-width', 2), sgCur = ssv.append('rect').attr('fill', ink).attr('opacity', .07);
   (narrow ? [0, 6, 12, 18] : d3.range(0, 24, 3)).forEach(t => ssv.append('text').attr('x', sx(t) + sx.bandwidth() / 2).attr('y', SH - 4).attr('text-anchor', 'middle').attr('font-size', F(11)).attr('fill', muted).text(pad(t) + ':00'));
   drawSplit = function () {
@@ -318,7 +343,6 @@ function build(DY) {
     const sy = d3.scaleLinear([0, ymax], [SH - sb, st]).nice();
     sgAxis.selectAll('*').remove();
     sy.ticks(4).forEach(v => { sgAxis.append('line').attr('x1', sl).attr('x2', SW - sr).attr('y1', sy(v)).attr('y2', sy(v)).attr('stroke', grid); sgAxis.append('text').attr('x', sl - 6).attr('y', sy(v) + 4).attr('text-anchor', 'end').attr('font-size', F(11)).attr('fill', muted).text(v); });
-    sgAxis.append('text').attr('x', sl - 6).attr('y', st - 8 * fsc).attr('text-anchor', 'end').attr('font-size', F(10)).attr('fill', muted).text('µg/m³');
     sgBars.selectAll('g').data(d3.stack().keys(NAMES)(rows)).join('g').attr('fill', d => col(d.key)).selectAll('rect').data(d => d).join('rect').attr('x', d => sx(d.data.i)).attr('width', sx.bandwidth()).attr('y', d => sy(d[1])).attr('height', d => Math.max(0, sy(d[0]) - sy(d[1]) - (d[1] - d[0] > 0 ? 1 : 0)));
     sgLine.attr('d', d3.line().defined(v => v != null).x((v, i) => sx(i) + sx.bandwidth() / 2).y(v => sy(v)).curve(d3.curveMonotoneX)(camsSO2));
     sgCur.attr('x', sx(h) - 2).attr('width', sx.bandwidth() + 4).attr('y', st).attr('height', SH - sb - st);
@@ -327,7 +351,7 @@ function build(DY) {
   /* ---------- per-hour redraw ---------- */
   draw = function () {
     const arr = D[cur];
-    cells.attr('fill', (d, i) => arr[i][h] == null ? 'url(#hatch)' : ink).attr('fill-opacity', (d, i) => arr[i][h] == null ? 1 : .03 + Math.min(1, arr[i][h] / pm.max) * .62).attr('stroke', ink).attr('stroke-opacity', .08);
+    cells.attr('fill', (d, i) => arr[i][h] == null ? 'url(#hatch)' : ink).attr('fill-opacity', (d, i) => arr[i][h] == null ? 1 : .02 + Math.min(1, arr[i][h] / pm.max) * .43).attr('stroke', ink).attr('stroke-opacity', .08);
     winds.each(function (d, i) { const s = D.ws[i][h] || 0, a = ((D.wd[i][h] || 0) + 180) * Math.PI / 180, L = Math.min(30, 4 + s * 1.1) * Math.min(fsc, 1.4), ux = Math.sin(a), uy = -Math.cos(a), X = ux * L / 2, Y = uy * L / 2, k = 3 * Math.min(fsc, 1.4); const gg = d3.select(this); gg.select('line').attr('x1', -X).attr('y1', -Y).attr('x2', X).attr('y2', Y); gg.select('path').attr('d', `M${X + ux * k * 1.3},${Y + uy * k * 1.3}L${X - uy * k},${Y + ux * k}L${X + uy * k},${Y - ux * k}Z`); });
     gPl.style('display', cbP.checked ? null : 'none'); gTr.style('display', cbB.checked ? null : 'none');
     const pf = (PUFFS[h] || []).slice().sort((a, b) => b[1] - a[1]);
@@ -336,14 +360,14 @@ function build(DY) {
       .attr('r', q => Math.max(2.5 * fsc, q[4] * pxPerKm))
       .attr('fill', q => q[6] ? col(q[0]) : 'none')
       .attr('fill-opacity', q => q[6] ? Math.min(.6, .08 + .5 * Math.sqrt(q[5] * scale(q[0], 'so2') / 400)) : 0)
-      .attr('stroke', q => col(q[0])).attr('stroke-opacity', q => q[6] ? .3 : .7).attr('stroke-width', 1).attr('stroke-dasharray', q => q[6] ? null : '2 2');
+      .attr('stroke', q => col(q[0])).attr('stroke-opacity', q => q[6] ? .55 : .8).attr('stroke-width', 1.1).attr('stroke-dasharray', q => q[6] ? null : '2 2');
     const pts = TR[h].map(q => proj([q[1], q[0]]));
     trLine.attr('d', d3.line().curve(d3.curveCatmullRom)(pts));
     trDots.selectAll('circle').data(pts.slice(1)).join('circle').attr('cx', q => q[0]).attr('cy', q => q[1]).attr('r', (q, i) => ((i + 1) % 6 === 0 ? 3.5 : 1.8) * fsc).attr('fill', ink);
     let lastL = null; const labs = []; pts.forEach((q, i) => { if (i > 0 && i % 6 === 0 && q[0] > 0 && q[0] < W && !markXY.some(m => Math.hypot(q[0] - m[0], q[1] - m[1]) < 40 * fsc)) { if (!lastL || Math.hypot(q[0] - lastL[0], q[1] - lastL[1]) > 34 * fsc) { labs.push({ q, i }); lastL = q; } } });
     trLabs.selectAll('text').data(labs).join('text').attr('x', o => o.q[0] + 7 * fsc).attr('y', o => o.q[1] - 6 * fsc).attr('font-size', F(11)).attr('font-weight', 500).call(outline).text(o => `−${o.i} h`);
     sts.select('.ring').attr('fill', s => s.pm25[h] == null ? surf : STATUS[ispu(s.pm25[h]).key]).attr('fill-opacity', s => s.pm25[h] == null ? 1 : .85).attr('stroke-dasharray', s => s.pm25[h] == null ? '3 2' : null);
-    sts.select('.sv').text(s => !labelled.has(s) ? '' : narrow ? (s.pm25[h] == null ? '–' : `${s.pm25[h]}`) : `${String(s.name || 'station').trim().slice(0, 22)} PM2.5 ${s.pm25[h] == null ? 'no data' : s.pm25[h]}`);
+    sts.select('title').text(s => `${String(s.name || 'station').trim()} (${s.provider}): PM2.5 ${s.pm25[h] == null ? 'no data' : s.pm25[h] + ' µg/m³'}`);
 
     const v = series[h];
     const cy = v == null ? y(0) : y(v);
@@ -356,10 +380,10 @@ function build(DY) {
     const level = w.value == null ? `<span class="pill"><i style="background:${STATUS.nodata}"></i>${pm.n}: no data</span>`
       : w.category ? `<span class="pill"><i style="background:${STATUS[w.category.key]}"></i>${pm.n} ${Math.round(w.value)} µg/m³ · ${esc(w.category.label)} <span class="stamp">(indicative)</span></span>`
       : `<span class="pill">${pm.n} ${Math.round(w.value).toLocaleString()} µg/m³${w.value > WHO[cur] ? ' · above WHO daily guideline' : ''}</span>`;
-    const wp = windPhrase(D.ws[J][h], D.wd[J][h]), windTxt = wp ? ` · ${wp}` : '';
+    const wp = windPhrase(D.ws[J][h], D.wd[J][h]);
     document.getElementById('why').innerHTML =
       `<p><b style="font-weight:500">${pad(h)}:00 — why the air is like this</b></p>` +
-      `<p>${level}<span class="small">${windTxt}</span></p>` +
+      `<p>${level}</p>` + (wp ? `<p class="small">${wp[0].toUpperCase() + wp.slice(1)}</p>` : '') +
       `<p>${withDots(w.path, NAMES)}</p>` +
       `<p>${withDots(w.plumes, NAMES)}</p>` +
       (w.local ? `<p>${withDots(w.local, NAMES)}</p>` : '') +
