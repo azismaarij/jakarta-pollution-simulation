@@ -37,7 +37,8 @@ python3 pipeline/site_index.py --rolling days --examples data/days --index data/
 python3 -m http.server
 ```
 
-Only the Python standard library is needed.
+Only the Python standard library is needed. The page's text logic (short answer, why-right-now panel, health
+categories) lives in `js/story.js`; test it with `node --test js/story.test.mjs` (Node 22, no packages).
 
 ## Data
 

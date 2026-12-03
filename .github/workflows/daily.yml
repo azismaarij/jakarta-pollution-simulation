@@ -7,6 +7,9 @@ name: Daily update
 on:
   schedule:
     - cron: '0 23 * * *'          # 23:00 UTC = 06:00 WIB
+  push:
+    branches: [main]
+    paths: ['index.html', 'js/**']
   workflow_dispatch:
     inputs:
       start:
@@ -41,6 +44,13 @@ jobs:
           git clone --depth 1 --branch data "https://github.com/${GITHUB_REPOSITORY}.git" rolling 2>/dev/null || mkdir -p rolling
           mkdir -p rolling/days
           rm -rf rolling/.git
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Test the page text logic
+        run: node --test js/story.test.mjs
 
       - uses: actions/setup-python@v5
         with:
@@ -79,6 +89,7 @@ jobs:
         run: |
           mkdir -p _site/data/days
           cp index.html README.md .nojekyll _site/
+          mkdir -p _site/js && cp js/story.js _site/js/
           cp -R data/days/. _site/data/days/
           cp -R rolling/days/. _site/data/days/
           du -sh _site
