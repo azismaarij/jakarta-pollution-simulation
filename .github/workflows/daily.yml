@@ -5,8 +5,11 @@ name: Daily update
 # Run by hand with a start date to backfill.
 
 on:
+  # GitHub runs schedules on a best-effort basis and often skips jobs set on the hour, so run off the hour,
+  # with a backup a few hours later. The backup finds nothing to build if the first run worked.
   schedule:
-    - cron: '0 23 * * *'          # 23:00 UTC = 06:00 WIB
+    - cron: '17 23 * * *'         # 23:17 UTC = 06:17 WIB
+    - cron: '17 3 * * *'          # 03:17 UTC = 10:17 WIB (backup)
   push:
     branches: [main]
     paths: ['index.html', 'methods.html', 'METHODS.md', 'js/**', 'data/boundaries.json']

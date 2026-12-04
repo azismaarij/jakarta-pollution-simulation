@@ -19,7 +19,7 @@ Live at **https://ajamil.xyz/jakarta-pollution-simulation/**
 | Example case: 14–16 Aug 2023 (Jakarta's pollution crisis) | `data/days/` on `main` | Always |
 | Rolling days | `days/` on the `data` branch | Last 365 days |
 
-The **Daily update** workflow (`.github/workflows/daily.yml`) runs at 06:00 WIB. It builds the day six days
+The **Daily update** workflow (`.github/workflows/daily.yml`) runs at 06:17 WIB, with a backup run at 10:17 WIB in case GitHub skips the first. It builds the day six days
 earlier (the ERA5 weather record appears about five days late), fills any gaps from the last 12 days, drops
 days older than 365 days, rewrites the `data` branch as a single commit (so the repo does not grow), and
 redeploys the site with GitHub Pages. Each day is about 120 KB.
