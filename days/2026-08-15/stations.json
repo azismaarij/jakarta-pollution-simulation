@@ -1,0 +1,1 @@
+{"stations":[{"name":"Jakarta","provider":"Clarity","lat":-6.0966,"lon":106.9613,"cell":10,"pm25":[null,null,null,null,null,null,null,null,null,null,6,12,null,null,11,null,6,null,null,25,8,null,null,10]},{"name":"BMKG 1","provider":"AirGradient","lat":-6.1558,"lon":106.8424,"cell":10,"pm25":[72,75,82,100,119,125,117,98,99,101,93,106,101,95,84,58,50,51,59,66,77,66,67,70]}]}
