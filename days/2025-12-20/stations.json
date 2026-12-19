@@ -1,0 +1,1 @@
+{"stations":[{"name":"Depok","provider":"AirGradient","lat":-6.4095,"lon":106.8562,"cell":17,"pm25":[35,23,29,20,13,12,12,13,8,12,16,28,17,18,null,null,null,null,null,null,null,null,null,null]},{"name":"Bogor Selatan","provider":"AirGradient","lat":-6.6285,"lon":106.795,"cell":24,"pm25":[6,4,8,6,0,6,13,10,4,6,2,0,3,12,5,2,5,13,25,34,23,34,30,30]}]}
